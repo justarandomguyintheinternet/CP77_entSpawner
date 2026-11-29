@@ -357,6 +357,21 @@ local function drawPlaybackRow(record)
     style.pushButtonNoBG(false)
 end
 
+---@param icon string
+---@return number
+local function getIconButtonWidth(icon)
+    return ImGui.CalcTextSize(icon) + ImGui.GetStyle().FramePadding.x * 2
+end
+
+---Continues the line so that `width` pixels end at the right of the content region, which accounts for the
+---properties panel's indent and scrollbar. Stays in place when the line is too narrow.
+---@param width number
+local function sameLineRightAligned(width)
+    ImGui.SameLine()
+    local available = ImGui.GetContentRegionAvail()
+    ImGui.SetCursorPosX(ImGui.GetCursorPosX() + math.max(0, available - width))
+end
+
 ---@param state table
 ---@return boolean changed
 local function drawToolbar(state)
@@ -364,11 +379,7 @@ local function drawToolbar(state)
 
     state.search, changed = style.drawSearchFilterRow("##poseSearch", state.search, { width = 220, hint = "Search animation or animset..." })
 
-    -- Right-aligned in the content region: the properties panel is indented and may show a scrollbar.
-    ImGui.SameLine()
-    local buttonWidth = ImGui.CalcTextSize(IconGlyphs.FileTreeOutline) + ImGui.GetStyle().FramePadding.x * 2
-    local available = ImGui.GetContentRegionAvail()
-    ImGui.SetCursorPosX(ImGui.GetCursorPosX() + math.max(0, available - buttonWidth))
+    sameLineRightAligned(getIconButtonWidth(IconGlyphs.FileTreeOutline))
     local treeChanged
     settings.posePreviewTree, treeChanged = style.toggleButton(IconGlyphs.FileTreeOutline .. "##poseTreeToggle", settings.posePreviewTree == true)
     if treeChanged then settings.save() end
@@ -390,9 +401,11 @@ local function drawToolbar(state)
         if optionChanged then settings.save() end
     end
 
+    sameLineRightAligned(ImGui.CalcTextSize("Loop") + ImGui.GetStyle().ItemSpacing.x + getIconButtonWidth(IconGlyphs.Repeat))
+    style.mutedText("Loop")
     ImGui.SameLine()
     local loopChanged
-    settings.posePreviewLoop, loopChanged = ImGui.Checkbox("Loop##poseLoop", settings.posePreviewLoop ~= false)
+    settings.posePreviewLoop, loopChanged = style.toggleButton(IconGlyphs.Repeat .. "##poseLoop", settings.posePreviewLoop ~= false)
     if loopChanged then settings.save() end
     style.tooltip("Loop the clip. Off, the NPC plays it once and leaves the pose.\nApplies to the next animation played.")
 
