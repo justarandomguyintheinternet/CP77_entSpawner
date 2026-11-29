@@ -1,0 +1,5 @@
+#WorldBuilderPoses	1
+#rig	base\items\quest\q110__chicken_a\q110__chicken_a.rig
+S	base	base\animations\items\environment\animal\chicken_work__stand__2w_on_sides__01.anims
+A	stand__2w_on_sides__01	7300	0
+A	stand__2w_on_sides__01__shuffle__01	2667	0

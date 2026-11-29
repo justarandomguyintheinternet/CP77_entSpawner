@@ -1,0 +1,27 @@
+#WorldBuilderPoses	1
+#rig	base\characters\common\base_bodies\animals\iguana\skeleton.rig
+S	base	base\animations\quest\main_quests\prologue\q000\q000_nomad_07_hideout\synced\synced__q000_nomad_07_hideout__iguana.anims
+A	synced__iguana_running_on_player__01__iguana	4467	0
+A	synced__opening_case__01__iguana	1000	0
+A	synced__sit_thorton_galena_trunk__give_a_five__01__iguana	4533	0
+A	synced__sit_thorton_galena_trunk__holding_iguana__01__iguana	20733	0
+A	synced__touch_iguana__01__iguana	6233	0
+S	base	base\animations\quest\main_quests\prologue\q005\q005_07_vip_apartament\q005_07_vip_apartament__iguana_animation.anims
+A	q005_07_vip_apartament__iguana_terrarium_idle	20733	0
+S	base	base\animations\ui\photomode\photomode__iguana__idle.anims
+A	photomode__iguana__looking	33	0
+A	photomode__iguana__sit	33	0
+A	photomode__iguana__tasting_air	33	0
+S	base	base\characters\entities\player\photo_mode\iguana\iguana_photomode_pose.anims
+A	synced__iguana_running_on_player__01__iguana	4467	0
+A	synced__opening_case__01__iguana	1000	0
+A	synced__sit_thorton_galena_trunk__give_a_five__01__iguana	4533	0
+A	synced__sit_thorton_galena_trunk__holding_iguana__01__iguana	20733	0
+A	synced__touch_iguana__01__iguana	6233	0
+S	base	base\open_world\mini_world_stories\watson\mws_wat_02\qest_custom\iguana.anims
+A	iguana__sit__01	20733	0
+S	base	base\open_world\mini_world_stories\watson\mws_wat_02\qest_custom\synced__mws_wat_02__iguana.anims
+A	synced__pet_iguana__forward__01_iguana	8300	0
+A	synced__sleep__iguana	20000	0
+S	ep1	ep1\animations\quest\main_quests\q307\q307_finalboards\q307_finalboards__iguana.anims
+A	ep1__ending__iguana__sleep	20000	0

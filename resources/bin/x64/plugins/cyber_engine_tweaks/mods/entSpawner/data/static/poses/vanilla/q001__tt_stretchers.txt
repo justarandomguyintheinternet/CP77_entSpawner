@@ -1,0 +1,7 @@
+#WorldBuilderPoses	1
+#rig	base\items\quest\q001__tt_stretchers\q001__tt_stretchers.rig
+S	base	base\animations\quest\main_quests\prologue\q001\q001_00c_rescuing_girl\anim\synced\synced__q001_00c__stretchers.anims
+A	synced__q001_00c_trauma_arrives_med_1__stretchers	11800	1
+A	synced__q001_00c_trauma_leaves__stretchers	27333	1
+S	base	base\animations\quest_custom\q001\q001_00c_rescuing_girl\q001_00c_trauma_arrives\q001_00c_trauma_arrives__stretchers.anims
+A	q001_00c_trauma_arrives___stretchers__idle__01	200	0

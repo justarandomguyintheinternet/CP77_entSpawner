@@ -1,0 +1,15 @@
+#WorldBuilderPoses	1
+#rig	base\items\interactive\electronics\int_electronics_002__surgical_machine_a\int_electronics_002__surgical_machine_a.rig
+S	base	base\animations\quest\main_quests\prologue\q001\q001_04_ripperdoc\anim\body\q001_04_ripperdoc__pandora.anims
+A	q001_04_ripperdoc__pandora__turn_off	1733	0
+A	q001_04_ripperdoc__pandora__turn_on	1700	0
+S	base	base\animations\quest\main_quests\prologue\q001\q001_04_ripperdoc\anim\synced\synced__q001_04_ripperdoc__pandora.anims
+A	synced__q001_04_ripperdoc__05_victor_places_pandora_in_place__pandora	9867	0
+A	synced__q001_04_ripperdoc__05a__victor_slides_pandora_in_anaesthesizes_sits_down__male__pandora	12700	0
+A	synced__q001_04_ripperdoc__05a__victor_slides_pandora_in_anaesthesizes_sits_down__pandora	12700	0
+A	synced__q001_04_ripperdoc__09b__victor_turns_pandora_off__pandora	9433	0
+S	base	base\animations\quest_custom\q001\q001_04_ripperdoc\animsets\q001_04_ripperdoc_surgical_machine_animset.anims
+A	pandora_down_off_01	333	0
+A	pandora_mid_off_01	333	0
+A	pandora_up_off_01	7233	0
+A	pandora_up_on_01	7033	0

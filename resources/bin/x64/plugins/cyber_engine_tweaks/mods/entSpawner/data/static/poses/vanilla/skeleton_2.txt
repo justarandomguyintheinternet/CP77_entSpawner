@@ -1,0 +1,57 @@
+#WorldBuilderPoses	1
+#rig	base\mechanical\prototypes\spiderbot_01_prototype\skeleton.rig
+S	base	base\animations\npc\gameplay\custom\spiderbot\spiderbot_01_prototype.anims
+A	idle_stand	2667	0
+A	jog_0	2667	1
+A	jog_left	2667	1
+A	jog_right	2667	1
+A	q003_03_deal__spider_idle	4433	0
+A	stand__activated__01	433	0
+A	walk_0	2667	1
+S	base	base\animations\quest\main_quests\prologue\q003\q003_03_deal\synced\synced__q003_03_deal__spiderbot.anims
+A	synced__q003_03_deal__bot_presentation__01__spiderbot	38367	1
+S	base	base\animations\quest\main_quests\prologue\q005\q005_01_plan\q005_01_plan__spiderbot_animation.anims
+A	q005_01_bot_deactivated_idle	2200	0
+A	q005_01_bot_in_corner_idle	1767	0
+A	synced__q005_01_plan__jackie_calls_the_bot	14067	1
+A	synced__q005_01_plan__v_closes_the_case	3800	0
+S	base	base\animations\quest\main_quests\prologue\q005\q005_06_spiderbot_stealth_sequence\q005_06_spiderbot.anims
+A	idle_stand	4133	0
+A	idle_stand_02	4967	0
+A	idle_stand_03	3967	0
+S	base	base\animations\quest\main_quests\prologue\q005\q005_06_spiderbot_stealth_sequence\sync_q005_06_spiderbot_netrunner_room.anims
+A	spiderbot_netrunner_room__action_01	1467	1
+A	spiderbot_netrunner_room__action_02	15733	1
+A	spiderbot_netrunner_room__action_idle	27000	0
+S	base	base\animations\quest\main_quests\prologue\q005\q005_06_spiderbot_stealth_sequence\sync_q005_06_spiderbot_room_01.anims
+A	spiderbot_room_01__action_01	5433	1
+A	spiderbot_room_01__action_02	20300	1
+A	spiderbot_room_01__action_03_idle	1033	0
+A	spiderbot_room_01__action_04	4933	1
+S	base	base\animations\quest\main_quests\prologue\q005\q005_06_spiderbot_stealth_sequence\sync_q005_06_spiderbot_room_02.anims
+A	spiderbot_room_02__action_01	1467	1
+A	spiderbot_room_02__action_02	4333	1
+A	spiderbot_room_02__action_03_idle	4133	0
+A	spiderbot_room_02__action_04	7533	1
+A	spiderbot_room_02__action_05_idle	1033	0
+A	spiderbot_room_02__action_06	5000	1
+A	spiderbot_room_02__action_07_idle	6500	0
+A	spiderbot_room_02__action_08	7667	1
+S	base	base\animations\quest\main_quests\prologue\q005\q005_06_spiderbot_stealth_sequence\sync_q005_06_spiderbot_room_03.anims
+A	spiderbot_room_03__action_01	1467	1
+A	spiderbot_room_03__action_02	10067	1
+A	spiderbot_room_03__action_03_idle	4133	0
+A	spiderbot_room_03__action_04	4700	1
+A	spiderbot_room_03__action_05_idle	1033	0
+A	spiderbot_room_03__action_06	7733	1
+S	base	base\animations\quest\main_quests\prologue\q005\q005_06_spiderbot_stealth_sequence\sync_q005_06_spiderbot_technical_shaft.anims
+A	spiderbot_technical_shaft__action_01	1467	1
+A	spiderbot_technical_shaft__action_02	4333	1
+S	base	base\animations\quest\main_quests\prologue\q005\q005_06_undercover\q005_06_undercover__spiderbot_animation.anims
+A	jackie__walk_0__to__stand_table_lean0__2h_on_bot_case__01__turn0__unpack_bot__01	9900	0
+A	q005_06_undercover__spiderbot__idle	3333	0
+A	q005_06_undercover__spiderbot__stand__idle	9367	0
+A	spiderbot__idle__to__q005_06_undercover__spiderbot__stand__idle	1567	0
+A	spiderbot__idle__to__walk_0__turn0__q005_06__01	11633	1
+S	base	base\animations\quest_custom\q003\q003_07b_holocall_dex\q003_07b_jackie_put_spiderbot_in_trunk\q003_07b_spiderbot.anims
+A	q003_07b_jackie_hold_spiderbot	15500	0

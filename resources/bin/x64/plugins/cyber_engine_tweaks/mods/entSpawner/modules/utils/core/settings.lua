@@ -15,6 +15,9 @@ local config = require("modules/utils/core/config")
 ---@field public moveCloneToParent integer
 ---@field public spawnUIOnlyNames boolean
 ---@field public spawnUIHierarchyTree boolean
+---@field public posePreviewTree boolean Animations (preview only): hierarchy tree instead of a flat list.
+---@field public posePreviewOrigins table<string, boolean> Animations (preview only): shown origins (`base`, `plDlc`, `modded`).
+---@field public posePreviewLoop boolean Animations (preview only): loop the previewed clip.
 ---@field public colliderColor integer
 ---@field public selectedType string
 ---@field public lastVariants table
@@ -129,6 +132,9 @@ local settingsData = {
     moveCloneToParent = 2,
     spawnUIOnlyNames = false,
     spawnUIHierarchyTree = false,
+    posePreviewTree = false,
+    posePreviewOrigins = { base = true, plDlc = true, modded = true },
+    posePreviewLoop = true,
     colliderColor = 0,
     selectedType = "Entity",
     lastVariants = { Entity = "Template", Lighting = "Static Light", Mesh = "Mesh", Collision = "Collision Shape", ["Deco"] = "Particles", ["Meta"] = "Occluder", ["Area"] = "Outline Marker", ["AI"] = "AI Spot" },

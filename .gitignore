@@ -62,3 +62,7 @@ __pycache__
 raw/**/vendor
 raw/red4ext/WorldBuilder/build/
 !raw/red4ext/WorldBuilder/build.bat
+
+# pose packs: only the template is shiped
+resources/bin/x64/plugins/cyber_engine_tweaks/mods/entSpawner/data/poses/*
+!resources/bin/x64/plugins/cyber_engine_tweaks/mods/entSpawner/data/poses/pose_pack_template.lua.example

@@ -1,0 +1,12 @@
+#WorldBuilderPoses	1
+#rig	base\items\quest\q003__ripperdoc_screens\q003__ripperdoc_screens.rig
+S	base	base\animations\quest\main_quests\prologue\q001\q001_04_ripperdoc\anim\body\q001_04_ripperdoc__screens.anims
+A	q001_04_ripperdoc__shop_screens__activate	1233	0
+A	q001_04_ripperdoc__shop_screens__deactivate	1633	0
+A	q001_04_ripperdoc__shop_screens__move_up	1233	0
+S	base	base\animations\quest_custom\q001\q001_04_ripperdoc\animsets\q001_04_ripperdoc_monitor_screens_animset.anims
+A	stand__activated__01	967	0
+A	stand__inactive__01	967	0
+A	stand__up__01	967	0
+S	ep1	ep1\animations\quest\main_quests\q307\q307_06_viktor\body\q307_06_viktor__ripperdoc_screens.anims
+A	q307_06_viktor_screens_position1	5000	0

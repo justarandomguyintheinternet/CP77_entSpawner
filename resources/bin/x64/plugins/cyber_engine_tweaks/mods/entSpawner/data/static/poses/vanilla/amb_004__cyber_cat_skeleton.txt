@@ -1,0 +1,25 @@
+#WorldBuilderPoses	1
+#rig	base\mechanical\ambient\amb_004__cyber_cat\amb_004__cyber_cat_skeleton.rig
+S	base	base\animations\items\environment\animal\cybercat.anims
+A	cat__jump_down__01	6033	0
+A	cat__lie__01	16667	0
+A	cat__scratching__01	5167	0
+A	cat__sit__01	9933	0
+A	cat__sleeping__01	10000	0
+A	cat__sleeping__02	10000	0
+A	cat_clearing_his_body	12633	0
+A	drinking	10033	0
+S	base	base\animations\quest\main_quests\part1\q115\q115_02a_ripperdoc_death\synced\synced__q115_02a_ripperdoc_death__cat.anims
+A	synced__pet_cat__01_cat__sit__01	5633	0
+A	synced__pet_cat__forward__01___cat	10000	0
+S	base	base\open_world\mini_world_stories\watson\mws_wat_02\qest_custom\cybercat_unarmed_locomotion_relaxed.anims
+A	idle_stand	8633	0
+A	idle_to_walk_0	1200	1
+A	idle_turn_to_walk_090	1167	1
+A	idle_turn_to_walk_180_l	1400	1
+A	idle_turn_to_walk_180_r	1400	1
+A	idle_turn_to_walk_270	1200	1
+A	walk_0	600	1
+A	walk_to_idle_0	567	1
+S	base	base\open_world\mini_world_stories\watson\mws_wat_02\qest_custom\synced__mws_wat_02__cybercat.anims
+A	synced__sleep__cat	20000	0

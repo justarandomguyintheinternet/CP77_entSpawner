@@ -1,0 +1,5 @@
+#WorldBuilderPoses	1
+#rig	base\weapons\firearms\special\w_special_heavy_railgun\meshes\w_special_heavy_railgun_cs.rig
+S	base	base\animations\quest_custom\q001\q001_00cc_boss\animsets\q001_flak_cannon.anims
+A	stand__2h_cannon__01	9500	0
+A	stand__2h_cannon__custom_ws_exit_01	4500	1

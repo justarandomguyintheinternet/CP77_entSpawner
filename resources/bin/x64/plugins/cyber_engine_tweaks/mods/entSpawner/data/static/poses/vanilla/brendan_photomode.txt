@@ -1,0 +1,4 @@
+#WorldBuilderPoses	1
+#rig	base\characters\entities\player\photo_mode\brendan\brendan_photomode.rig
+S	base	base\characters\entities\player\photo_mode\brendan\brendan_pose.anims
+A	photomode_brendan_pose	967	0

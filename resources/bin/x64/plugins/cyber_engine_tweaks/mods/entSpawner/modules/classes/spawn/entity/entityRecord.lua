@@ -4,12 +4,16 @@ local utils = require("modules/utils/core/utils")
 local cache = require("modules/utils/game/cache")
 local spawnable = require("modules/classes/spawn/spawnable")
 local style = require("modules/ui/style")
+local posePreview = require("modules/utils/preview/posePreview")
+local posePanel = require("modules/utils/ui/posePanel")
 
 ---Class for entity records spawned via worldPopulationSpawnerNode
 ---@class record : entity
 ---@field public spawnOnStart boolean
 ---@field public isVehicle boolean
 ---@field public alwaysSpawned boolean
+---@field public isNPCPuppet boolean Set once the spawned entity is known to be an NPCPuppet.
+---@field public poseRequest PoseRequest? Clip previewed on the NPC; never saved nor exported.
 local record = setmetatable({}, { __index = entity })
 
 ---Extracts the TweakDB record type prefix (for example `AttachableObject`) from a spawnData value.
@@ -153,9 +157,21 @@ function record:spawn()
     end)
 end
 
+function record:onAttached(entRef)
+    entity.onAttached(self, entRef)
+
+    self.isNPCPuppet = entRef:IsA("NPCPuppet")
+    if self.isNPCPuppet then
+        posePreview.onAttached(self)
+    else
+        self.poseRequest = nil
+    end
+end
+
 function record:despawn()
     if self.spawning then return end
 
+    posePreview.stop(self, true)
     Game.GetDynamicEntitySystem():DeleteEntity(self.entityID)
     self.spawned = false
 end
@@ -165,6 +181,10 @@ function record:update()
 
     local handle = self:getEntity()
     if not handle then return end
+
+    if handle:IsA("NPCPuppet") and posePreview.handleMove(self, function () self:update() end) then
+        return
+    end
 
     if handle:IsA("NPCPuppet") then
         local cmd = AITeleportCommand.new()
@@ -183,6 +203,25 @@ function record:update()
 
     -- Dynamic record entities can be plain entEntity handles, which cannot be teleported via TeleportationFacility.
     spawnable.update(self)
+end
+
+---Hierarchy badge while the NPC previews an animation.
+---@return {icon: string, tooltip: string, color: number?}[]
+function record:getExtraStateIcons()
+    local request = posePreview.getRequest(self)
+    if not request then return {} end
+
+    local used, total = posePreview.getSlotUsage()
+    local tooltip = string.format("Previewing animation: %s\nAnimation slots in use: %d / %d", request.clip.label or request.clip.name, used, total)
+    if request.animset.device then
+        tooltip = tooltip .. "\nAnimation played via AMM (no slot used)"
+    end
+
+    return { {
+        icon = IconGlyphs.HumanFemaleDance,
+        tooltip = tooltip,
+        color = style.mutedColor
+    } }
 end
 
 ---@return entEntity?
@@ -205,6 +244,27 @@ function record:draw()
     ImGui.SameLine()
     self.alwaysSpawned, _ = style.trackedCheckbox(self.object, "##alwaysSpawned", self.alwaysSpawned)
     style.tooltip("Will prevent the entity from despawning when far away from the player.")
+end
+
+function record:getProperties()
+    local properties = entity.getProperties(self)
+
+    if self.isNPCPuppet then
+        table.insert(properties, {
+            id = self.node .. "posePreview",
+            name = "Animations",
+            defaultHeader = false,
+            drawHeader = function()
+                ImGui.SameLine()
+                style.mutedText("(preview only)")
+            end,
+            draw = function()
+                posePanel.draw(self)
+            end
+        })
+    end
+
+    return properties
 end
 
 function record:export()

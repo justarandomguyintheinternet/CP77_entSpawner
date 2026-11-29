@@ -1,0 +1,11 @@
+#WorldBuilderPoses	1
+#rig	base\mechanical\ambient\amb_001__surveillance_drone\amb_001__surveillance_drone.rig
+S	base	base\animations\items\environment\drones\drone_police.anims
+A	drone_fly_forward_to_idle	1633	1
+A	drone_fly_idle	3300	0
+A	drone_fly_spray_paint__to__drone_fly_idle	13300	1
+A	drone_idle_to_fly_forward	1633	1
+S	ep1	ep1\animations\quest\main_quests\q302\q302_04_squot\synced\synced__q302_04_squot__drone.anims
+A	drone__post_idle__remove_battery__01_	1000	0
+A	drone__pre_idle__remove_battery__01_	667	0
+A	synced__player_removes_drone_battery__01_drone	8000	1

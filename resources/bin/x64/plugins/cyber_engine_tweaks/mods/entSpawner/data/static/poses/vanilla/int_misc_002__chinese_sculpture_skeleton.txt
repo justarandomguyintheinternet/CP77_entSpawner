@@ -1,0 +1,4 @@
+#WorldBuilderPoses	1
+#rig	base\items\interactive\misc\int_misc_002__chinese_sculpture\int_misc_002__chinese_sculpture_skeleton.rig
+S	base	base\animations\quest_custom\q001\q001_04a_rd_assistant\q001_04a_misty_maneki_neko_cat.anims
+A	q001_04a_misty_maneki_neko_cat_01	1000	0

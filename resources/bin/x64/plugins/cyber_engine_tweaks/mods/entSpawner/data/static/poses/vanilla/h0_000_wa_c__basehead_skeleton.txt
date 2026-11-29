@@ -1,0 +1,5 @@
+#WorldBuilderPoses	1
+#rig	base\characters\head\wa\h0_000_wa_c__basehead\h0_000_wa_c__basehead_skeleton.rig
+S	base	base\animations\quest\main_quests\part1\q108\q108_03_alt\synced\synced__q108_03_alt__alt_face.anims
+A	synced__sex_with_alt_end__01__alt_facial	12800	0
+A	synced__sex_with_alt_start__01__alt_facial	12367	0

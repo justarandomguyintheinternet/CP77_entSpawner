@@ -1,0 +1,8 @@
+#WorldBuilderPoses	1
+#rig	base\items\interactive\medical\int_medical_002__wheelchair\int_medical_002__wheelchair.rig
+S	base	base\animations\items\interactive\medical\int_medical_002__wheelchair.anims
+A	chair_death_loop	1000	0
+A	death_01	3533	0
+A	walk_0	3400	1
+S	ep1	ep1\animations\quest\main_quests\q305\q305_08_outer_bunker_hallucination\body\q305_outer_bunker_hallucination__wheelchair.anims
+A	sit_wheelchair_lean180__2h_on_lap__03__to__stand__walk__0__wheelchair	17533	1

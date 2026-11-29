@@ -1,0 +1,13 @@
+#WorldBuilderPoses	1
+#rig	base\items\quest\q003__ripperdoc_monitor\q003__ripperdoc_monitor.rig
+S	base	base\animations\quest\main_quests\part1\q115\q115_02_ripperdoc\anim\body\q115_02_ripperdoc__ripperdoc_monitor.anims
+A	monitor__default__to__monitor__up__turn0__01	1467	0
+A	monitor__up__01	967	0
+A	q115_02_ripperdoc__ripperdoc_monitor	967	0
+S	base	base\animations\quest\main_quests\prologue\q001\q001_04_ripperdoc\anim\synced\synced__q001_04_ripperdoc__terminal.anims
+A	synced__q001_04_ripperdoc__04_victor_gives_neural_link_moves_to_terminal__terminal	3433	0
+A	synced__q001_04_ripperdoc__05_victor_places_pandora_in_place__terminal	9867	0
+S	base	base\animations\quest_custom\q001\q001_04_ripperdoc\animsets\q001_04_ripperdoc__terminal__animset.anims
+A	stand__down__01	4933	0
+A	stand__up__01	4933	0
+A	stand__up__02	4933	0

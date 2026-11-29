@@ -1,0 +1,45 @@
+#WorldBuilderPoses	1
+#rig	base\characters\boss\adam_smasher\adam_smasher_skeleton.rig
+S	base	base\animations\npc\gameplay\man_massive\adam_smasher\minigun\cw_adam_smasher_minigun_action_combat.anims
+A	equip	1800	0
+A	missile_barrage	7333	0
+A	missile_barrage_death_rain	7333	0
+A	missile_barrage_looping_death_rain	7333	0
+A	ovr_unequip	1800	0
+A	reload	3467	0
+A	shoot	1000	0
+A	shoot_precise	5900	0
+A	weapon_jammed	6833	0
+S	base	base\animations\npc\gameplay\man_massive\adam_smasher\shotgun\cw_adam_smasher_shotgun_action_combat.anims
+A	aim_ovr_idle	4900	0
+A	aim_ovr_recover	667	0
+A	aim_ovr_startup	1333	0
+A	aim_ovr_walk	2633	0
+A	equip	1400	0
+A	melee_combo_01_p2	1567	0
+A	melee_combo_01_p2_recover	1700	0
+A	melee_combo_02_p3	1600	0
+A	melee_combo_02_p3_recover	2033	0
+A	melee_combo_03_p3	1400	0
+A	melee_combo_03_p3_recover	2833	0
+A	ovr_unequip	1400	0
+A	phase_2	5433	0
+A	reload	1900	0
+A	shoot	5433	0
+A	shoot_precise	5433	0
+A	smashed	5733	0
+A	weapon_jammed	7000	0
+S	base	base\animations\npc\gameplay\man_massive\adam_smasher\sync\cw_adam_smasher_takedowns_sync.anims
+A	smasher_takedown_phase	11500	0
+A	smasher_takedown_phase_02	9233	0
+A	smasher_takedown_phase_03	14867	0
+S	base	base\animations\quest\main_quests\part1\q101\06c_memories_p2\q101_06c_memories_p2__smasher_weapon_animation.anims
+A	synced__q101_06c_memories_p2__smasher_finishes_johnny__extra	18500	0
+S	base	base\animations\quest\main_quests\part1\q116\q116_01_adam_smasher\synced\synced__q116_01_adam_smasher__as_extras.anims
+A	synced__smasher_attacks_player_rogue__01__adam_smasher_extra	19000	0
+A	synced__smasher_attacks_player_saul__01__adam_smasher_extra	19000	0
+A	synced__smasher_kills_rogue__01__adam_smasher_extra	14667	0
+A	synced__smasher_kills_saul__01__adam_smasher_extra	14667	0
+S	base	base\animations\ui\photomode\photomode_male_massive_idle_extra.anims
+A	rocket_explosion_photo	4933	0
+A	shoot_precise_photo	67	0

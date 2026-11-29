@@ -1,0 +1,113 @@
+#WorldBuilderPoses	1
+#rig	ep1\mechanical\mech\mch_004__militech_chimera\rig\mch_004__militech_chimera_rig.rig
+S	ep1	ep1\animations\npc\gameplay\custom\spidertank\mch_militech_chimera_garage_locomotion_combat.anims
+A	add_missle_close	633	0
+A	add_missle_open	2667	0
+A	attack_melee_stomp	7000	0
+A	collapse	6100	0
+A	hit_reaction	1500	0
+A	idle_stand	6000	0
+A	missle_close	633	0
+A	missle_open	2667	0
+A	stagger	5700	1
+S	ep1	ep1\animations\npc\gameplay\custom\spidertank\mch_militech_chimera_healthy_locomotion_combat.anims
+A	attack_gas	13900	0
+A	attack_gas_ground_floor	13900	0
+A	attack_melee_front_stomp	4833	0
+A	attack_melee_stomp	7000	0
+A	attack_swipe_high_ltor	9333	0
+A	attack_swipe_high_rtol	9333	0
+A	attack_swipe_low_ltor	9000	1
+A	attack_swipe_low_rtol	9000	1
+A	collapse	6100	0
+A	hit_reaction	1500	0
+A	idle_broken	6000	0
+A	idle_stand	6000	0
+A	idle_to_idle_0	1500	0
+A	idle_to_idle_030_l	1500	1
+A	idle_to_idle_030_r	1500	1
+A	idle_to_idle_090_l	2633	1
+A	idle_to_idle_090_r	2633	1
+A	idle_to_idle_120_l	3967	1
+A	idle_to_idle_120_r	3967	1
+A	idle_to_idle_180_l	3967	1
+A	idle_to_idle_180_r	3967	1
+A	missle_close	633	0
+A	missle_open	2667	0
+A	phase_01_transition	19333	0
+A	stagger	4333	1
+A	walk_0	6000	1
+S	ep1	ep1\animations\npc\gameplay\custom\spidertank\mch_militech_chimera_locomotion_combat.anims
+A	add_missle_close	633	0
+A	add_missle_open	2667	0
+A	attack_gas	12200	0
+A	attack_gas_ground_floor	12467	0
+A	attack_melee_front_stomp	3833	0
+A	attack_melee_stomp	7000	0
+A	attack_swipe_high_ltor	9333	0
+A	attack_swipe_high_rtol	9333	0
+A	attack_swipe_low_ltor	9000	1
+A	attack_swipe_low_rtol	9000	1
+A	collapse	6100	0
+A	hit_reaction	1500	0
+A	idle_broken	6000	0
+A	idle_stand	6667	0
+A	idle_to_idle_0	1500	0
+A	idle_to_idle_030_l	1500	1
+A	idle_to_idle_030_r	1500	1
+A	idle_to_idle_090_l	3633	1
+A	idle_to_idle_090_r	3633	1
+A	idle_to_idle_120_l	3967	1
+A	idle_to_idle_120_r	3967	1
+A	idle_to_idle_180_l	3967	1
+A	idle_to_idle_180_r	3967	1
+A	phase_01_transition	16000	0
+A	stagger	5667	1
+A	walk_0	6000	1
+S	ep1	ep1\animations\quest\main_quests\q302\q302_02_spider_tank\body\q302_02_spider_tank___section_01__chimera.anims
+A	chimera__songbird_fights_blackwall__01	11333	1
+A	chimera_blackwall_rise__01	6933	1
+A	chimera_collapsed__01	2333	0
+A	chimera_songbird_control__01	7167	0
+A	chimera_songbird_control__blackwall_increasing__01	10000	0
+A	idle__chimera_off__01	8033	0
+A	idle__chimera_off__01__to__rise_under_tarp__01	15600	1
+A	rise__01__metalstorm_shooting__01	11400	1
+A	rise__01__missile_shooting__01	9167	1
+S	ep1	ep1\animations\quest\main_quests\q302\q302_02_spider_tank\body\q302_02_spider_tank___section_02__chimera.anims
+A	chimera__section_02__corridor__01	12667	1
+A	chimera__section_02__cut_corner__01	9433	1
+A	chimera__section_02__cut_corner__mirror__01	9433	1
+A	chimera__section_02__escalator_after__01	17500	1
+A	chimera__section_02__escalator_full__01	25133	1
+A	chimera__section_02__glass_floor_room__01	37400	1
+A	deploy_gun_balcony_failstate__chimera__01	3500	1
+A	deploy_gun_balcony_failstate_idle_after__01	1000	0
+A	deploy_gun_balcony_failstate_shoot__chimera__01	4267	1
+A	idle_balcony__chimera__01	700	0
+A	q302__door_deploy_add__02	6633	0
+S	ep1	ep1\animations\quest\main_quests\q302\q302_02_spider_tank\custom\q302_02_spider_tank___chimera_test.anims
+A	chimera__idle_static__01	3333	0
+S	ep1	ep1\animations\quest\main_quests\q302\q302_02_spider_tank\synced\synced__q302_02_spider_tank___section_01__chimera.anims
+A	synced__gate_crossing_destruction__01__chimera	16067	1
+S	ep1	ep1\animations\quest\main_quests\q302\q302_02_spider_tank\synced\synced__q302_02_spider_tank___section_02__chimera.anims
+A	synced__chimera_failstate_stomp__01_chimera	5733	1
+A	synced__chimera_failstate_stomp__balcony_left__01__beta__01_chimera	5733	1
+A	synced__chimera_v_falling_down__01__beginning__01_chimera	12200	1
+A	synced__chimera_v_falling_down__01__first_choice_fail__01_chimera	4100	1
+A	synced__chimera_v_falling_down__01__first_choice_success__01_chimera	5467	1
+A	synced__chimera_v_falling_down__01__second_choice_fail__01_chimera	6167	1
+A	synced__chimera_v_falling_down__01__second_choice_success__01_chimera	11467	1
+A	synced__chimera_v_falling_down__01__third_choice_fail__01_chimera	667	1
+A	synced__chimera_v_falling_down__01__third_choice_success_end__01_chimera	14633	1
+A	synced__opening_elevator_section02__01_chimera	15600	1
+S	ep1	ep1\animations\quest\main_quests\q302\q302_02_spider_tank\synced\synced__q302_02_spider_tank___section_03__chimera.anims
+A	chimera__final_explosion_reaction__01	2400	0
+A	chimera__idle_after_fall__01	2400	0
+A	chimera__idle_after_fall__placement__01	1933	1
+A	chimera__noise_pre_raise__01	1967	0
+A	chimera__pre_finisher__idle_collapsed__01	667	0
+A	synced__chimera_finisher_mantisblade__01_chimera	21167	0
+A	synced__chimera_finisher_regular__01_chimera	16467	0
+A	synced__chimera_finisher_strongarms__01_chimera	21067	0
+A	synced__section_03__stand_up__chimera_raise__01_chimera	9900	1

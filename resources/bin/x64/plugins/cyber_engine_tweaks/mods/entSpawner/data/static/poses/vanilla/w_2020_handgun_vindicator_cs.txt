@@ -1,0 +1,5 @@
+#WorldBuilderPoses	1
+#rig	base\weapons\firearms\2020\handgun\w_2020_handgun_vindicator\meshes\w_2020_handgun_vindicator_cs.rig
+S	base	base\animations\quest_custom\q001\q001_04_ripperdoc\animsets\q001_04_ripperdoc_vindicator_handgun_animset.anims
+A	sit_ripper_chair_lean180__2h_on_sides__check_handgun__01	3567	0
+A	sit_ripper_chair_lean180__2h_on_sides__check_handgun_male__01	5967	0

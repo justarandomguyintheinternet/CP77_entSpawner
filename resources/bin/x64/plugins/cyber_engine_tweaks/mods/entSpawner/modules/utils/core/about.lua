@@ -255,7 +255,7 @@ about.dependencies = {
         id = "worldBuilderTools",
         name = "World Builder Tools",
         required = false,
-        provides = "Included with World Builder. Lets the Spline preview NPC follow your exact tangents instead of engine-computed ones.",
+        provides = "Included with World Builder. Lets the Spline preview NPC follow your exact tangents instead of engine-computed ones, and plays animations on spawned NPC records (Animations (preview only)).",
         check = function()
             -- The plugin registers a global RTTI function rather than a class, so ask it directly.
             local ok, ready = pcall(function()

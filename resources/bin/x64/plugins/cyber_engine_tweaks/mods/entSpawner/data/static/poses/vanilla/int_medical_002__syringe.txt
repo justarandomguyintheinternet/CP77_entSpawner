@@ -1,0 +1,17 @@
+#WorldBuilderPoses	1
+#rig	base\items\interactive\medical\int_medical_002__syringe\int_medical_002__syringe.rig
+S	base	base\animations\items\player\consumable\item_injector.anims
+A	injector_01	1467	0
+A	injector_01_armed	1467	0
+S	base	base\animations\quest\main_quests\part1\q101\03_car_ride\q101_03_car_ride__sequence_1\synced\synced_q101_03_car_ride_seq_1__int_medical_002__syringe.anims
+A	sit_car_lean180__rise_booster__syringe	3833	0
+A	synced_player_rise_booster___syringe	6167	0
+A	synced_player_use_booster___syringe	11200	0
+S	base	base\animations\quest\main_quests\prologue\q001\q001_00c_rescuing_girl\anim\synced\synced__q001_00c__syringe.anims
+A	synced__q001_00c_injector__syringe	16133	0
+S	base	base\animations\quest\main_quests\prologue\q001\q001_04_ripperdoc\anim\body\q001_04_ripperdoc__injector.anims
+A	q001_04_ripperdoc__02a__injector_idle_on_table	1000	0
+S	base	base\animations\quest\main_quests\prologue\q001\q001_04_ripperdoc\anim\synced\synced__q001_04_ripperdoc__injector.anims
+A	synced__q001_04_ripperdoc__02a__victor_turns_around_takes_injection__injector	12300	1
+S	base	base\animations\quest\side_quests\sq004\sq004_06_prison_escape\synced\synced__sq004_06_prison_escape__syringe.anims
+A	synced__injecting_stimpack__01__syringe	8200	1

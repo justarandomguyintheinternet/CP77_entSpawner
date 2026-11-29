@@ -1,0 +1,40 @@
+-- World Builder pose pack template.
+-- Copy this file anywhere under data/poses/ and rename it to <something>.lua.
+-- The file is read as data, never executed: only literals (tables, strings, numbers, booleans) are allowed.
+--
+-- An AMM collab pose file (Collabs/Custom Poses/*.lua) also works here unchanged. AMM ignores `animsets`,
+-- so one file can carry both formats and be shipped in both folders; World Builder then uses `animsets`.
+return {
+  -- Author and pack name, shown in the Spawned tab and used as the tree folders.
+  modder = "YourName",
+  category = "My Pose Pack",
+
+  -- World Builder format: the .anims files of the pack. The rig is read from each file, so any rig works
+  -- (man_base, woman_base, man_big, animals, mechs...), and each animation plays alone, with its duration
+  -- and the Loop option.
+  animsets = {
+    {
+      path = "mods\\yourname\\poses\\my_pack_wa.anims",  -- required
+      group = "Female",                                  -- optional: sub-folder in the tree
+      clips = { "my_pose_01", "my_pose_02" },            -- optional: only list these animations
+      names = {                                          -- optional: display names
+        my_pose_01 = "Leaning on the wall",
+        my_pose_02 = "Arms crossed",
+      },
+    },
+    "mods\\yourname\\poses\\my_pack_ma.anims",           -- shorthand: every animation of the file
+  },
+
+  -- Optional display names shared by every animset above.
+  names = {
+    my_pose_03 = "Sitting on the floor",
+  },
+
+  -- AMM format, used only when `animsets` is absent. Declaring `entity_path` also hides the same pack
+  -- when AMM itself has loaded it, so it is not listed twice.
+  entity_path = "mods\\yourname\\poses\\my_pack.ent",
+  anims = {
+    ["Woman Average"] = { "my_pose_01", "my_pose_02" },
+    ["Man Average"] = { "my_pose_03" },
+  },
+}

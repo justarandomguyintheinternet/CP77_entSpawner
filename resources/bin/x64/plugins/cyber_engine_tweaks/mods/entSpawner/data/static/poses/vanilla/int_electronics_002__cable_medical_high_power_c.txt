@@ -1,0 +1,5 @@
+#WorldBuilderPoses	1
+#rig	base\items\interactive\electronics\int_electronics_002__cable_medical_high_power_c\int_electronics_002__cable_medical_high_power_c.rig
+S	base	base\animations\quest\main_quests\prologue\q003\q003_06a_boss_combat\anim\synced\q003_06a_boss_combat__cable.anims
+A	q003_06a_boss_combat__cable_idle__01_c	333	0
+A	synced__q003_06a_boss_combat__centaur_introduction__cable	3067	0

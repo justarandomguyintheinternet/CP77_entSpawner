@@ -1,0 +1,63 @@
+#WorldBuilderPoses	1
+#rig	base\mechanical\mech\mch_003__minotaur\rig\mch_003__minotaur.rig
+S	base	base\animations\npc\gameplay\custom\minotaur\cr_minotaur_hmg_action_combat.anims
+A	attack_melee_shield	1833	0
+A	blind_to_combat	4333	0
+A	death_pilot_front	2167	0
+A	death_system_collapse	1267	0
+A	disable_pilot_front	2167	0
+A	hit_stagger_stand_back	2967	1
+A	hit_stagger_stand_front	2967	1
+A	hit_stagger_stand_left	2967	1
+A	hit_stagger_stand_right	2967	1
+A	investigation_body	7967	0
+A	malfunction	3333	0
+A	malfunction_02	3500	0
+A	shoot_precise	3967	0
+S	base	base\animations\npc\gameplay\custom\minotaur\cr_minotaur_hmg_locomotion_combat.anims
+A	fall	1233	1
+A	idle_fall	1233	0
+A	idle_stand	3967	0
+A	idle_step_single_0	1833	1
+A	idle_step_single_090	1267	1
+A	idle_step_single_180	1767	1
+A	idle_step_single_270	1267	1
+A	idle_to_idle_0	1300	0
+A	idle_to_idle_090	1300	1
+A	idle_to_idle_180_l	1300	1
+A	idle_to_idle_180_r	1300	1
+A	idle_to_idle_270	1300	1
+A	idle_to_walk_0	633	1
+A	idle_to_walk_090	933	1
+A	idle_to_walk_180	833	1
+A	idle_to_walk_270	933	1
+A	idle_turn_to_walk_090	1267	1
+A	idle_turn_to_walk_180_l	1267	1
+A	idle_turn_to_walk_180_r	1267	1
+A	idle_turn_to_walk_270	1267	1
+A	walk_0	1500	1
+A	walk_090	1500	1
+A	walk_090_to_walk_0	1500	1
+A	walk_090_to_walk_180	1500	1
+A	walk_0_to_walk_090	1500	1
+A	walk_0_to_walk_180_l	1500	1
+A	walk_0_to_walk_180_r	1500	1
+A	walk_0_to_walk_270	1500	1
+A	walk_180	1500	1
+A	walk_180_to_walk_090	1500	1
+A	walk_180_to_walk_0_l	1500	1
+A	walk_180_to_walk_0_r	1500	1
+A	walk_180_to_walk_270	1500	1
+A	walk_270	1500	1
+A	walk_270_to_walk_0	1500	1
+A	walk_270_to_walk_180	1500	1
+A	walk_to_idle_0	1333	1
+S	base	base\animations\npc\gameplay\custom\minotaur\cr_minotaur_hmg_reprimands.anims
+A	idle_stand	1300	0
+A	idle_to_idle_0	1300	0
+A	idle_to_idle_090	1300	1
+A	idle_to_idle_180_l	1300	1
+A	idle_to_idle_180_r	1300	1
+A	idle_to_idle_270	1300	1
+S	ep1	ep1\animations\quest\main_quests\q304\q304_09a_reed_escape\body\q304_09a_reed_escape__mech.anims
+A	mech__dead_on_ground__01	2167	0

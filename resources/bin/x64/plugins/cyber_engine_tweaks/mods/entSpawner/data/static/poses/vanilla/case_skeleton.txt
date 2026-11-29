@@ -1,0 +1,8 @@
+#WorldBuilderPoses	1
+#rig	base\mechanical\prototypes\spiderbot_01_prototype\case_skeleton.rig
+S	base	base\animations\items\environment\mechanical\spiderbot_01_case_prototype.anims
+A	q003_03_deal__case_idle	2800	0
+A	q003_03_deal__case_open_idle	1000	0
+S	base	base\animations\quest\main_quests\prologue\q003\q003_03_deal\synced\synced__q003_03_deal__case.anims
+A	synced__q003_03_deal__bot_presentation__01__case	6133	0
+A	synced__q003_03_deal__bring_bot__01__case	35467	1

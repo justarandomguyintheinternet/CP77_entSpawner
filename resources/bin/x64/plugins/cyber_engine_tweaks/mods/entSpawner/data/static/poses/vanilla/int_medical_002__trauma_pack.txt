@@ -1,0 +1,7 @@
+#WorldBuilderPoses	1
+#rig	base\items\interactive\medical\int_medical_002__trauma_pack\int_medical_002__trauma_pack.rig
+S	base	base\animations\quest\main_quests\prologue\q001\q001_00c_rescuing_girl\anim\synced\synced__q001_00c__trauma_pack.anims
+A	synced__q001_00c_trauma_arrives_med_2__trauma_pack	7833	1
+A	synced__q001_00c_trauma_leaves__trauma_pack	27333	1
+S	base	base\animations\quest_custom\q001\q001_00c_rescuing_girl\q001_00c_trauma_arrives\q001_00c_trauma_arrives_trauma_pack.anims
+A	q001_00c_trauma_arrives___trauma_pack__idle__01	7167	0
