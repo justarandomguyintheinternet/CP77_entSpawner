@@ -1487,6 +1487,13 @@ local function drawGroupProjectAssignment(group, fileName, projectMap, projectOp
 
     local comboSelectionApplied = false
     if ImGui.BeginCombo("##groupProjectAssign" .. fileName, previewIcon .. " " .. previewText) then
+        local plusIcon = IconGlyphs.Plus or "+"
+        if ImGui.Selectable(string.format("%s Create new project tag...##createProject%s", plusIcon, fileName), false) then
+            primeGroupProjectCreateState(fileName, group)
+            savedUI.pendingGroupProjectPopupId = "##groupCreateProjectPopup" .. fileName
+        end
+        ImGui.Separator()
+
         local neutralSelected = currentKey == PROJECT_NEUTRAL_KEY
         if ImGui.Selectable((IconGlyphs[projectTagUtil.DEFAULT_ICON] or "") .. " " .. PROJECT_NEUTRAL_LABEL, neutralSelected)
             and currentKey ~= PROJECT_NEUTRAL_KEY then
@@ -1507,15 +1514,6 @@ local function drawGroupProjectAssignment(group, fileName, projectMap, projectOp
                     ImGui.CloseCurrentPopup()
                     break
                 end
-            end
-        end
-
-        if not comboSelectionApplied then
-            ImGui.Separator()
-            local plusIcon = IconGlyphs.Plus or "+"
-            if ImGui.Selectable(string.format("%s Create new project tag...##createProject%s", plusIcon, fileName), false) then
-                primeGroupProjectCreateState(fileName, group)
-                savedUI.pendingGroupProjectPopupId = "##groupCreateProjectPopup" .. fileName
             end
         end
 

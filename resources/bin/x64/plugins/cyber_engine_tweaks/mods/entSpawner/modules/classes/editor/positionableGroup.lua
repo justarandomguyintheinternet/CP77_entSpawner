@@ -167,6 +167,13 @@ local function drawRootProjectTagSelector(instance)
     ImGui.SetNextItemWidth(200 * style.viewSize)
 
     if ImGui.BeginCombo("##rootGroupProjectAssign" .. instance.id, previewIcon .. " " .. previewText) then
+        local plusIcon = IconGlyphs.Plus or "+"
+        if ImGui.Selectable(string.format("%s Create new project tag...##rootProjectCreate%s", plusIcon, instance.id), false) then
+            primeProjectCreateState(instance)
+            instance.pendingProjectCreatePopupId = "##rootProjectCreatePopup" .. instance.id
+        end
+        ImGui.Separator()
+
         local neutralSelected = currentKey == PROJECT_NEUTRAL_KEY
         if ImGui.Selectable((IconGlyphs[projectTagUtil.DEFAULT_ICON] or "") .. " " .. PROJECT_NEUTRAL_LABEL, neutralSelected)
             and currentKey ~= PROJECT_NEUTRAL_KEY then
@@ -187,15 +194,6 @@ local function drawRootProjectTagSelector(instance)
                     ImGui.CloseCurrentPopup()
                     break
                 end
-            end
-        end
-
-        if not comboSelectionApplied then
-            ImGui.Separator()
-            local plusIcon = IconGlyphs.Plus or "+"
-            if ImGui.Selectable(string.format("%s Create new project tag...##rootProjectCreate%s", plusIcon, instance.id), false) then
-                primeProjectCreateState(instance)
-                instance.pendingProjectCreatePopupId = "##rootProjectCreatePopup" .. instance.id
             end
         end
 

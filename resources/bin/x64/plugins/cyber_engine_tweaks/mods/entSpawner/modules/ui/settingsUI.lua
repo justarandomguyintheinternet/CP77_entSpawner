@@ -746,6 +746,12 @@ local function drawDefaultProjectSelector()
 
     ImGui.SetNextItemWidth(200 * style.viewSize)
     if ImGui.BeginCombo("Default project tag for new groups", previewIcon .. " " .. previewText) then
+        if ImGui.Selectable((IconGlyphs.Plus or "+") .. " Create new project tag...##defaultProjectCreate", false) then
+            primeDefaultProjectCreateState()
+            settingsUI.pendingDefaultProjectPopup = true
+        end
+        ImGui.Separator()
+
         if ImGui.Selectable((IconGlyphs[projectTag.DEFAULT_ICON] or "") .. " " .. PROJECT_NEUTRAL_LABEL, current == nil) and current ~= nil then
             setDefaultGroupProject(nil)
         end
@@ -756,12 +762,6 @@ local function drawDefaultProjectSelector()
             if ImGui.Selectable(label, currentKey == option.key) and currentKey ~= option.key then
                 setDefaultGroupProject(option.project)
             end
-        end
-
-        ImGui.Separator()
-        if ImGui.Selectable((IconGlyphs.Plus or "+") .. " Create new project tag...##defaultProjectCreate", false) then
-            primeDefaultProjectCreateState()
-            settingsUI.pendingDefaultProjectPopup = true
         end
 
         ImGui.EndCombo()
