@@ -17,7 +17,7 @@ local function drawMeshAppearance(entity, componentID, component, componentChang
 
     -- An empty list (no such mesh, or none listed) keeps the text field too.
     if not apps or #apps == 0 then
-        entity:drawComponentPropertyRow(componentID, component, componentChanges, "meshAppearance", max - ImGui.GetCursorPosX())
+        entity:drawComponentPropertyRow(componentID, component, componentChanges, "meshAppearance", max - ImGui.GetCursorPosX() - ImGui.GetStyle().ItemSpacing.x)
         return
     end
 

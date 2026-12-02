@@ -587,7 +587,7 @@ function componentUI.install(entity)
                     row.draw(self, componentID, component, componentChanges, max)
                 end
             else
-                self:drawComponentPropertyRow(componentID, component, componentChanges, row.path[1], max - ImGui.GetCursorPosX(), propertySearch)
+                self:drawComponentPropertyRow(componentID, component, componentChanges, row.path[1], max - ImGui.GetCursorPosX() - ImGui.GetStyle().ItemSpacing.x, propertySearch)
             end
         end
 
