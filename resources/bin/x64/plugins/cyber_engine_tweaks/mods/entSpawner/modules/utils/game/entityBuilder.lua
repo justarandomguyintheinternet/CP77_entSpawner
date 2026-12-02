@@ -185,10 +185,69 @@ function builder.getMeshAppearances(key, path, resRef)
     return meshAppearances[key]
 end
 
----Drops the in-memory appearance lists, so an archive reload is picked up.
+---Chunk material names of `.mesh` resources, per appearance name, in appearance order.
+---@type table<string, { names: string[], materials: table<string, string[]> }>
+local meshChunks = {}
+---@type table<string, boolean>
+local meshChunksPending = {}
+
+---Chunk material names per appearance of a `.mesh`, one entry per chunk (bit of a chunk mask).
+---Nil while loading: the first call queues the load. Empty `names` if the mesh cannot be read.
+---@param key string Depot path, or the hash string when the path is not known
+---@param resRef ResRef? Built from `key` when omitted
+---@return { names: string[], materials: table<string, string[]> }?
+function builder.getMeshChunks(key, resRef)
+    local known = meshChunks[key]
+    if known or meshChunksPending[key] then return known end
+
+    meshChunksPending[key] = true
+    local function complete(info)
+        meshChunks[key] = info or { names = {}, materials = {} }
+        meshChunksPending[key] = nil
+    end
+
+    local ok = pcall(function ()
+        if not resRef then
+            resRef = key:match("^%d+$") and ResRef.FromHash(loadstring("return " .. key .. "ULL", "")()) or ResRef.FromString(key)
+        end
+        if not Game.GetResourceDepot():ResourceExists(resRef) then
+            complete()
+            return
+        end
+
+        builder.registerLoadResource(resRef, function (resource)
+            local info = { names = {}, materials = {} }
+
+            pcall(function ()
+                for _, appearance in ipairs(resource.appearances or {}) do
+                    local name = appearance.name.value
+                    local materials = {}
+                    for _, material in ipairs(appearance.chunkMaterials or {}) do
+                        table.insert(materials, material.value)
+                    end
+
+                    table.insert(info.names, name)
+                    info.materials[name] = materials
+                end
+            end)
+
+            complete(info)
+        end)
+    end)
+
+    if not ok then
+        complete()
+    end
+
+    return meshChunks[key]
+end
+
+---Drops the in-memory appearance and chunk lists, so an archive reload is picked up.
 function builder.invalidateMeshAppearances()
     meshAppearances = {}
     meshAppearancesPending = {}
+    meshChunks = {}
+    meshChunksPending = {}
 end
 
 ---Gets the positional and rotational offset of a component, relative to the owner entity

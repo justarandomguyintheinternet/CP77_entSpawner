@@ -15,6 +15,7 @@ local previewControls = require("modules/utils/preview/previewControls")
 local appearanceHelper = require("modules/utils/ui/appearanceHelper")
 local logger = require("modules/utils/core/logger")
 local lightComponentUI = require("modules/utils/ui/lightComponentUI")
+local chunkMaskUI = require("modules/utils/ui/chunkMaskUI")
 local componentUI = require("modules/utils/ui/componentUI")
 local componentPanels = require("modules/utils/ui/componentPanels")
 local componentHelpers = require("modules/utils/preview/componentHelpers")
@@ -2943,6 +2944,19 @@ function entity:drawInstanceDataProperty(componentID, key, data, path, max, prop
             local value = ImGui.InputFloat("##" .. componentID .. table.concat(path), data, 0, 0, "%.2f")
             if ImGui.IsItemDeactivatedAfterEdit() then
                 value = clampCustomNumericProperty(key, value)
+                history.addAction(history.getElementChange(self.object))
+                self:updatePropValue(componentID, path, value)
+            end
+        elseif key == "chunkMask" and #path == 1 and (info.typeName == "uint64" or info.typeName == "Uint64") then
+            local value = chunkMaskUI.draw(
+                "##" .. componentID .. table.concat(path),
+                data,
+                chunkMaskUI.getChunkMaterials(self.defaultComponentData[componentID], self.instanceDataChanges[componentID]),
+                150
+            )
+            propertyTooltipHandled = true
+
+            if value then
                 history.addAction(history.getElementChange(self.object))
                 self:updatePropValue(componentID, path, value)
             end

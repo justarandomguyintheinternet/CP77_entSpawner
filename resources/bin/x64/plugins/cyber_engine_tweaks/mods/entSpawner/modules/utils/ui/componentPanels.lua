@@ -2,6 +2,8 @@ local style = require("modules/ui/style")
 local utils = require("modules/utils/core/utils")
 local builder = require("modules/utils/game/entityBuilder")
 local componentUI = require("modules/utils/ui/componentUI")
+local chunkMaskUI = require("modules/utils/ui/chunkMaskUI")
+local history = require("modules/utils/project/history")
 
 ---The styled panels for entity components in Entity Instance Data, registered with componentUI.
 ---Each panel styles some fields; componentUI draws the rest under "Other".
@@ -45,12 +47,35 @@ local function drawMeshAppearance(entity, componentID, component, componentChang
     end
 end
 
+---Chunk mask as a chunk selector, labelled with the materials of the mesh's chunks once it is loaded.
+local function drawChunkMask(entity, componentID, component, componentChanges, max)
+    local path = { "chunkMask" }
+    local modified = componentUI.isPathModified(component, componentChanges, path)
+    componentUI.drawLabelRow("chunkMask", max, modified)
+
+    style.pushStyleColor(modified, ImGuiCol.Text, style.regularColor)
+    local value = chunkMaskUI.draw(
+        componentUI.getWidgetID(componentID, path),
+        componentUI.getValue(component, componentChanges, path),
+        chunkMaskUI.getChunkMaterials(component, componentChanges),
+        200
+    )
+    entity:drawResetProp(componentID, path, "Uint64")
+    style.popStyleColor(modified)
+
+    if value then
+        history.addAction(history.getElementChange(entity.object))
+        entity:updatePropValue(componentID, path, value)
+    end
+end
+
 local meshPanel = componentUI.dataPanel({
     sections = {
         {
             rows = {
                 { path = { "mesh" }, kind = "property" },
                 { path = { "meshAppearance" }, label = "Appearance", kind = "custom", draw = drawMeshAppearance },
+                { path = { "chunkMask" }, label = "chunkMask", kind = "custom", draw = drawChunkMask },
                 { path = { "isEnabled" }, label = "Enabled", kind = "bool" }
             }
         },
