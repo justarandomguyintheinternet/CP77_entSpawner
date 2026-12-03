@@ -1645,6 +1645,46 @@ local function assembleInstanceData(default, instanceData)
     instanceData["$type"] = default["$type"]
 end
 
+-- Component class -> properties that ship with a non default value. WolvenKit omits values equal to
+-- the class default, so overriding one of these back to its default needs a dynamic class chunk.
+local forcedDefaultProperties = {
+    gameMovingPlatform = { supportLegacyUnalignedMarkers = 0 }
+}
+
+---@param className string
+---@param changes table Component overrides
+---@return boolean
+local function needsDynamicChunk(className, changes)
+    for key, default in pairs(forcedDefaultProperties[className] or {}) do
+        if changes[key] == default then
+            return true
+        end
+    end
+
+    return false
+end
+
+---Builds a `DynamicBaseClass` chunk, of which WolvenKit writes every property.
+---@param className string
+---@param changes table Component overrides, without `id` and `$type`
+---@return table? chunk nil if a property type could not be resolved
+local function buildDynamicChunk(className, changes)
+    local class = Reflection.GetClass(className)
+    local chunk = { ["$type"] = "DynamicBaseClass", ["$className"] = className }
+
+    for key, value in pairs(changes) do
+        local property = class and class:GetProperty(key)
+        if not property then
+            logger:warn(string.format("[entity] Could not resolve the type of %s.%s for the export", className, tostring(key)))
+            return nil
+        end
+
+        chunk[key] = { ["$type"] = property:GetType():GetName().value, ["$value"] = value }
+    end
+
+    return chunk
+end
+
 function entity:export(index, length)
     local data = spawnable.export(self)
 
@@ -1663,7 +1703,23 @@ function entity:export(index, length)
                 table.insert(orderedKeys, key)
             end
         end
-        table.sort(orderedKeys)
+        -- Dynamic chunks have no `id`, and the import script moves chunks without one to the front.
+        local dynamicChunks = {}
+        for _, key in ipairs(orderedKeys) do
+            local className = self.defaultComponentData[key]["$type"]
+            if needsDynamicChunk(className, self.instanceDataChanges[key]) then
+                local changes = utils.deepcopy(self.instanceDataChanges[key])
+                self:prepareInstanceData(changes)
+                dynamicChunks[key] = buildDynamicChunk(className, changes)
+            end
+        end
+
+        table.sort(orderedKeys, function (a, b)
+            if (dynamicChunks[a] ~= nil) ~= (dynamicChunks[b] ~= nil) then
+                return dynamicChunks[a] ~= nil
+            end
+            return a < b
+        end)
 
         -- The entity chunk is always index 0, which is what `CruidIndex` below points at.
         if self.instanceDataChanges["0"] and self.defaultComponentData["0"] then
@@ -1676,8 +1732,11 @@ function entity:export(index, length)
         for index, key in ipairs(orderedKeys) do
             dict[tostring(index - 1)] = key
 
-            local assembled = utils.deepcopy(self.instanceDataChanges[key])
-            assembleInstanceData(self.defaultComponentData[key], assembled)
+            local assembled = dynamicChunks[key]
+            if not assembled then
+                assembled = utils.deepcopy(self.instanceDataChanges[key])
+                assembleInstanceData(self.defaultComponentData[key], assembled)
+            end
             combinedData[index] = assembled
         end
 

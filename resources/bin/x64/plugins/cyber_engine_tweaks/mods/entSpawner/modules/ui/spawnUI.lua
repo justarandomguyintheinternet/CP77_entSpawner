@@ -149,6 +149,7 @@ local spawnNewVisualizerClassGroups = {}
 local spawnNewVisualizerModuleSet = {}
 local STATIC_LIGHT_MODULE_PATH = "light/light"
 local AI_SPOT_MODULE_PATH = "ai/aiSpot"
+local DEVICE_MODULE_PATH = "entity/device"
 local DEFAULT_STATIC_LIGHT_COLOR = { 1, 0.99595707654953, 0.6502890586853 }
 local STATIC_LIGHT_TYPES = {
     [0] = true,
@@ -156,6 +157,7 @@ local STATIC_LIGHT_TYPES = {
     [2] = true
 }
 local applySpawnNewEntryDefaults
+local applySpawnNewDeviceDefaults
 -- Node type label -> icon, for variants hosting several spawnable classes. The entry filter
 -- receives only the label, so the icons cannot be read back off the spawn list.
 local hostedIconByLabel = {}
@@ -2297,6 +2299,7 @@ function spawnUI.savePrefabFromEntry(entry, class)
     local new = require("modules/classes/editor/spawnableElement"):new(spawnUI.spawnedUI)
     local data = utils.deepcopy(entry.data)
     data.modulePath = class:new().modulePath
+    applySpawnNewDeviceDefaults(data)
     data.position = { x = 0, y = 0, z = 0, w = 0 }
     data.rotation = { roll = 0, pitch = 0, yaw = 0 }
 
@@ -3340,9 +3343,17 @@ local function applySpawnNewLightDefaults(data)
 end
 
 ---@param data table?
+applySpawnNewDeviceDefaults = function(data)
+    if type(data) == "table" and data.modulePath == DEVICE_MODULE_PATH then
+        data.pendingMarkerAlignment = true
+    end
+end
+
+---@param data table?
 applySpawnNewEntryDefaults = function(data)
     applySpawnNewVisualizerDefault(data)
     applySpawnNewLightDefaults(data)
+    applySpawnNewDeviceDefaults(data)
 end
 
 ---Spawns a new entry (or favorite/group) and records history metadata.

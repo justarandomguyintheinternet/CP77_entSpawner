@@ -164,6 +164,7 @@ function device:new()
     o.connectionNodeRefSearch = {}
     o.connectionsHeaderState = false
     o.persistent = false
+    o.pendingMarkerAlignment = false
 
     o.maxPropertyWidth = nil
     o.controllerComponent = ""
@@ -176,7 +177,26 @@ function device:new()
    	return o
 end
 
+---Unchecks `supportLegacyUnalignedMarkers` on a newly spawned lift, which otherwise rotates the
+---offset to its floor markers by its own orientation.
+---@param entRef entEntity
+function device:applyMarkerAlignment(entRef)
+    if not self.pendingMarkerAlignment then return end
+    self.pendingMarkerAlignment = false
+
+    for _, component in pairs(entRef:GetComponents()) do
+        if component:IsA("gameMovingPlatform") and component.supportLegacyUnalignedMarkers then
+            local componentID = utils.CRUIDToString(component.id)
+            local changes = self.instanceDataChanges[componentID] or {}
+
+            changes.supportLegacyUnalignedMarkers = 0
+            self.instanceDataChanges[componentID] = changes
+        end
+    end
+end
+
 function device:onAssemble(entRef)
+    self:applyMarkerAlignment(entRef)
     entity.onAssemble(self, entRef)
 
     for _, component in pairs(entRef:GetComponents()) do
@@ -263,6 +283,8 @@ function device:save()
     data.deviceConnections = utils.deepcopy(self.deviceConnections)
     data.persistent = self.persistent
     data.controllerComponent = self.controllerComponent
+    -- Only kept while the device has not been assembled yet.
+    data.pendingMarkerAlignment = self.pendingMarkerAlignment or nil
     data.showPositionMarker = self.showPositionMarker
     data.showDoorsHelper = self.showDoorsHelper
     data.showSpeakerHelper = self.showSpeakerHelper
