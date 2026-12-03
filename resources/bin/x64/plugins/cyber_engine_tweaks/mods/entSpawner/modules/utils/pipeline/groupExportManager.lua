@@ -5,6 +5,7 @@ local pipelineCommon = require("modules/utils/pipeline/common")
 local groupExportSidecar = require("modules/utils/pipeline/groupExportSidecar")
 local bendedCollisionExport = require("modules/utils/pipeline/bendedCollisionExport")
 local streamingBox = require("modules/utils/pipeline/streamingBox")
+local elevatorStreaming = require("modules/utils/pipeline/elevatorStreaming")
 local nodeStreaming = require("modules/utils/data/nodeStreaming")
 local logger = require("modules/utils/core/logger")
 
@@ -860,6 +861,9 @@ local function finalizeExportRuntime(runtime)
                 hostAlwaysLoadedCommunities(runtime.project, runtime.state.communities, alwaysLoaded)
                 table.insert(runtime.project.sectors, alwaysLoaded)
             end
+
+            -- Project-wide: a lift and its floors can sit in different groups.
+            elevatorStreaming.apply(runtime.project)
 
             -- Last, once every node sits in its final sector: the flags depend on the sector category.
             nodeStreaming.applyToSectors(runtime.project.sectors)
