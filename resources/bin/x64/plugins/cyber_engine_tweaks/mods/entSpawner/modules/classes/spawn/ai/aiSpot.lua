@@ -2062,6 +2062,9 @@ function aiSpot:draw()
                 width = 250,
                 matchContentWidth = false,
                 allowCustom = true,
+                optionTooltipFn = function (option)
+                    return option
+                end,
                 tooltip = "Choose a compatible character record or enter a custom one."
             }
         )
