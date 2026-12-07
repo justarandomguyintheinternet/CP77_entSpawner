@@ -27,6 +27,15 @@ local componentTransform = require("modules/classes/editor/componentTransform")
 local componentKinds = require("modules/utils/data/componentKinds")
 local settings = require("modules/utils/core/settings")
 
+---Width in pixels for a field drawn at the cursor: `width` (unscaled units), cut to what is left of the
+---line, so a long label column does not widen the window past its edge.
+---@param width number
+---@return number
+local function fitItemWidth(width)
+    local available = ImGui.GetWindowContentRegionWidth() - ImGui.GetCursorPosX()
+    return math.max(60 * style.viewSize, math.min(width * style.viewSize, available))
+end
+
 local POSITION_MARKER_COMPONENT = "sphere"
 local POSITION_MARKER_SCALE = { x = 0.05, y = 0.05, z = 0.05 }
 local POSITION_MARKER_DEFAULT_COLOR = "blue"
@@ -2262,7 +2271,7 @@ function entity:drawStringProp(componentID, key, data, path, type, width, max)
     ImGui.Text(key)
     ImGui.SameLine()
     ImGui.SetCursorPosX(ImGui.GetCursorPosX() - ImGui.CalcTextSize(key) + max)
-    ImGui.SetNextItemWidth(width * style.viewSize)
+    ImGui.SetNextItemWidth(fitItemWidth(width))
     local value, _ = style.inputText("##" .. componentID .. table.concat(path), data, 250)
     style.tooltip(type)
     self:drawResetProp(componentID, path)
@@ -2824,7 +2833,7 @@ function entity:drawTableProp(componentID, key, data, path, max, modified, prope
         ImGui.Text(tostring(key))
         ImGui.SameLine()
         ImGui.SetCursorPosX(ImGui.GetCursorPosX() - ImGui.CalcTextSize(tostring(key)) + max)
-        ImGui.SetNextItemWidth(250 * style.viewSize)
+        ImGui.SetNextItemWidth(fitItemWidth(250))
         local value, _ = style.inputText("##" .. componentID .. table.concat(path), data["$value"], 250)
         local finishedEditing = ImGui.IsItemDeactivatedAfterEdit()
         style.tooltip(info.typeName)
@@ -2921,6 +2930,98 @@ function entity:drawTableProp(componentID, key, data, path, max, modified, prope
     end
 end
 
+---Type name -> bit definition, or false for a type that is not a bitfield.
+local bitfieldTypes = {}
+
+---Search text of each open bitfield selector, by widget ID.
+local bitfieldSearch = {}
+
+---Bits of the property's type when it is a bitfield, nil otherwise.
+---@param info table From `getPropTypeInfo`
+---@return { order: string[], values: table<string, number> }?
+function entity:getBitfieldDefinition(info)
+    local typeName = info and info.typeName
+    if type(typeName) ~= "string" or info.isEnum then return nil end
+
+    local cached = bitfieldTypes[typeName]
+    if cached == nil then
+        -- By name: the `propType` cached in `typeInfo` is a reflection handle that goes stale. GetBitfield
+        -- raises for a name that is not a bitfield.
+        local ok, isBitfield = pcall(function()
+            return Reflection.GetBitfield(typeName) ~= nil
+        end)
+
+        cached = ok and isBitfield and red.getBitFieldDefinition(typeName) or false
+        bitfieldTypes[typeName] = cached
+    end
+
+    return cached or nil
+end
+
+---Draws a bitfield property as a searchable multi-select of its bits, and stores it as WolvenKit's bit names.
+---@param componentID string
+---@param key string|number
+---@param data any Current value: a mask, a numeric string or bit names
+---@param path table
+---@param max number
+---@param typeName string
+---@param definition { order: string[], values: table<string, number> }
+function entity:drawBitfieldProp(componentID, key, data, path, max, typeName, definition)
+    local mask = red.parseBitFieldMask(typeName, data) or 0
+    local widgetID = "##" .. componentID .. table.concat(path, "/")
+
+    local selections = {}
+    local selected = {}
+    for _, name in ipairs(definition.order) do
+        if math.floor(mask / definition.values[name]) % 2 == 1 then
+            selections[name] = true
+            table.insert(selected, name)
+        end
+    end
+
+    ImGui.Text(tostring(key))
+    ImGui.SameLine()
+    ImGui.SetCursorPosX(ImGui.GetCursorPosX() - ImGui.CalcTextSize(tostring(key)) + max)
+
+    local changed, searchValue = style.drawSearchableMultiSelectCombo({
+        comboId = widgetID,
+        previewLabel = #selected > 0 and table.concat(selected, ", ") or "None",
+        options = definition.order,
+        selections = selections,
+        searchValue = bitfieldSearch[widgetID] or "",
+        searchInputId = widgetID .. "Search",
+        searchClearButtonId = widgetID .. "SearchClear",
+        selectAllButtonId = widgetID .. "All",
+        unselectAllButtonId = widgetID .. "None",
+        optionIdPrefix = widgetID .. "Bit",
+        selectAllTooltip = "Set every bit",
+        unselectAllTooltip = "Clear every bit",
+        comboWidth = fitItemWidth(250),
+        tooltip = typeName .. (#selected > 0 and ("\n" .. table.concat(selected, "\n")) or "")
+    })
+    bitfieldSearch[widgetID] = searchValue
+    self:drawResetProp(componentID, path, typeName)
+
+    if not changed then return end
+
+    local newMask = 0
+    for name, isSelected in pairs(selections) do
+        if isSelected and definition.values[name] then
+            newMask = newMask + definition.values[name]
+        end
+    end
+    if newMask == mask then return end
+
+    -- Back to the default mask: write the default verbatim, so the change is dropped whatever
+    -- spelling ("1" or "Default") the default was captured with.
+    local default = utils.getNestedValue(self.defaultComponentData[componentID] or {}, path)
+    local value = red.parseBitFieldMask(typeName, default) == newMask and utils.deepcopy(default)
+        or red.bitFieldMaskToString(typeName, newMask)
+
+    history.addAction(history.getElementChange(self.object))
+    self:updatePropValue(componentID, path, value)
+end
+
 ---@private
 ---@param componentID number
 ---@param key string Key of data within the parent
@@ -2984,6 +3085,13 @@ function entity:drawInstanceDataProperty(componentID, key, data, path, max, prop
             end
 
             style.tooltip(info.typeName)
+            style.popStyleColor(modified)
+            return
+        end
+
+        local bitfield = self:getBitfieldDefinition(info)
+        if bitfield then
+            self:drawBitfieldProp(componentID, key, data, path, max, info.typeName, bitfield)
             style.popStyleColor(modified)
             return
         end

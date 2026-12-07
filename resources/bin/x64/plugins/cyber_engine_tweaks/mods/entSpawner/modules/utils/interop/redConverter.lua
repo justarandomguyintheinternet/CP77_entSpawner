@@ -223,7 +223,10 @@ local knownBitFieldDefinitions = {
     }
 }
 
-local function getBitFieldDefinition(propType)
+---Bits of a bitfield type: `order` lists the bit names by value, `values` maps each to its mask.
+---@param propType string
+---@return { order: string[], values: table<string, number> }?
+function red.getBitFieldDefinition(propType)
     if bitFieldDefinitionCache[propType] ~= nil then
         return bitFieldDefinitionCache[propType] or nil
     end
@@ -233,9 +236,14 @@ local function getBitFieldDefinition(propType)
         return knownBitFieldDefinitions[propType]
     end
 
+    -- Codeware's ReflectionBitfield lists each valid bit as name = mask (1 << bit). CET has no BitField
+    -- global and Enum.new cannot resolve a bitfield, so the fallbacks below find nothing for one.
     local typeRef = nil
+    pcall(function ()
+        typeRef = Reflection.GetBitfield(propType)
+    end)
 
-    if BitField and BitField.new then
+    if not typeRef and BitField and BitField.new then
         pcall(function ()
             typeRef = Reflection.GetTypeOf(ToVariant(BitField.new(propType, 0)))
         end)
@@ -263,7 +271,8 @@ local function getBitFieldDefinition(propType)
 
             for _, constant in pairs(constants) do
                 local name = constant:GetName().value
-                local rawValue = tostring(constant:GetValue()):gsub("ULL", "")
+                -- Int64 reaches Lua as cdata, printed with an LL / ULL suffix.
+                local rawValue = tostring(constant:GetValue()):gsub("[UuLl]+$", "")
                 local value = tonumber(rawValue)
 
                 if name and value and value > 0 then
@@ -308,13 +317,17 @@ local function parseUnsignedLiteralNumber(str)
     return tonumber((str:gsub("[UuLl]+$", "")))
 end
 
-local function bitFieldMaskToString(propType, mask)
+---Bitfield value as the comma-separated bit names WolvenKit writes ("0" when no bit is set).
+---@param propType string
+---@param mask number
+---@return string?
+function red.bitFieldMaskToString(propType, mask)
     if type(mask) ~= "number" then
         return nil
     end
 
     local normalizedMask = math.floor(mask)
-    local definition = getBitFieldDefinition(propType)
+    local definition = red.getBitFieldDefinition(propType)
 
     if not definition then
         return tostring(normalizedMask)
@@ -341,7 +354,11 @@ local function bitFieldMaskToString(propType, mask)
     return table.concat(names, ",")
 end
 
-local function parseBitFieldMask(propType, value)
+---Mask of a bitfield value, from a number, a numeric string ("1", "5ULL") or bit names ("Default,Cyberspace").
+---@param propType string
+---@param value any
+---@return number?
+function red.parseBitFieldMask(propType, value)
     if type(value) == "number" then
         return math.floor(value)
     end
@@ -361,7 +378,7 @@ local function parseBitFieldMask(propType, value)
         return math.floor(numeric)
     end
 
-    local definition = getBitFieldDefinition(propType)
+    local definition = red.getBitFieldDefinition(propType)
     if not definition then
         return nil
     end
@@ -539,7 +556,7 @@ local function convertBitField(propValue, propType)
     end
 
     if type(propValue) == "number" then
-        return bitFieldMaskToString(propType, propValue)
+        return red.bitFieldMaskToString(propType, propValue)
     end
 
     if type(propValue) == "string" then
@@ -551,7 +568,7 @@ local function convertBitField(propValue, propType)
 
         local numeric = parseUnsignedLiteralNumber(normalized)
         if numeric then
-            return bitFieldMaskToString(propType, numeric)
+            return red.bitFieldMaskToString(propType, numeric)
         end
 
         return normalized
@@ -563,7 +580,7 @@ local function convertBitField(propValue, propType)
 
     if okValue and directValue ~= nil then
         if type(directValue) == "number" then
-            return bitFieldMaskToString(propType, directValue)
+            return red.bitFieldMaskToString(propType, directValue)
         end
 
         if type(directValue) == "string" then
@@ -572,7 +589,7 @@ local function convertBitField(propValue, propType)
             if normalized ~= "" then
                 local numeric = parseUnsignedLiteralNumber(normalized)
                 if numeric then
-                    return bitFieldMaskToString(propType, numeric)
+                    return red.bitFieldMaskToString(propType, numeric)
                 end
 
                 return normalized
@@ -587,7 +604,7 @@ local function convertBitField(propValue, propType)
     if okString and asString and asString ~= "" then
         local numeric = parseUnsignedLiteralNumber(asString)
         if numeric then
-            return bitFieldMaskToString(propType, numeric)
+            return red.bitFieldMaskToString(propType, numeric)
         end
 
         return asString
@@ -972,38 +989,8 @@ local function importBitField(value, propType)
         rawValue = value["$value"] or value["Flags"] or value["value"] or value
     end
 
-    local mask = parseBitFieldMask(propType, rawValue)
-    if mask == nil then
-        return nil
-    end
-
-    local propData = nil
-
-    if BitField and BitField.new then
-        local ok, result = pcall(function ()
-            return BitField.new(propType, mask)
-        end)
-
-        if ok then
-            propData = result
-        end
-    end
-
-    if not propData then
-        local ok, result = pcall(function ()
-            return Enum.new(propType, mask)
-        end)
-
-        if ok then
-            propData = result
-        end
-    end
-
-    if not propData then
-        propData = mask
-    end
-
-    return propData
+    -- CET writes a bitfield only from a plain number; an Enum.new wrapper is written as a silent 0.
+    return red.parseBitFieldMask(propType, rawValue)
 end
 
 local function importArray(value, data, key, prop)
