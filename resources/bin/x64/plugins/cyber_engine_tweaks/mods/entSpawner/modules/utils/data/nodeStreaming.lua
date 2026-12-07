@@ -23,10 +23,11 @@ local LOGIC = { flags = { "AllowForceStreamIn", "Building" }, priority = 1 }
 local AREA = { flags = { "AllowForceStreamIn", "Building" }, priority = 255 }
 local VOLUME = { flags = { "AllowForceStreamIn", "Building" }, priority = 1, quest = "keep" }
 local AREA_VOLUME = { flags = { "AllowForceStreamIn", "Building" }, priority = 255, quest = "keep" }
--- Vanilla sets BoostedToPrefabDistance exactly on the mesh nodes whose secondary reference point is
--- their own streaming reference point, which is how the import script writes every node.
+-- BoostedToPrefabDistance: the mesh hides at the node's secondary range. Without it, the mesh hides at
+-- `forceAutoHideDistance`, or at a distance computed from its size, whatever the streaming range.
 local MESH_FLAGS = { "BoostedToPrefabDistance", "Building", "Culling_IsCullable", "AllowDistanceBoosting" }
 local MESH = { flags = MESH_FLAGS, priority = 1, quest = "keep" }
+-- Only for nodes that export their own `forceAutoHideDistance`.
 local MESH_UNBOOSTED = { flags = { "Building", "Culling_IsCullable", "AllowDistanceBoosting" }, priority = 1, quest = "keep" }
 local COMMUNITY = { flags = { "AllowForceStreamIn" }, priority = 1, noContext = true }
 
@@ -59,7 +60,8 @@ local types = {
     worldInstancedDestructibleMeshNode = MESH,
     worldInterestingConversationsAreaNode = AREA,
     worldLightChannelVolumeNode = VOLUME,
-    worldMeshNode = MESH,
+    -- Vanilla value of worldCookedStaticMeshNode, the static scenery class. Higher priorities stream in first.
+    worldMeshNode = { flags = MESH_FLAGS, priority = 40, quest = "keep" },
     worldPatrolSplineNode = LOGIC,
     worldPhysicalDestructionNode = VOLUME,
     worldPopulationSpawnerNode = LOGIC,
@@ -77,7 +79,7 @@ local types = {
     worldStaticSoundEmitterNode = VOLUME,
     worldTriggerAreaNode = AREA,
     worldWaterNullAreaNode = LOGIC,
-    worldWaterPatchNode = MESH_UNBOOSTED
+    worldWaterPatchNode = MESH
 }
 
 ---@param nodeType string
