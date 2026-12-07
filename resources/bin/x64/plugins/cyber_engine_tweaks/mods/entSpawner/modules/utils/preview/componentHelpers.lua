@@ -11,8 +11,8 @@ local decal = require("modules/classes/spawn/visual/decal")
 local colliderBase = require("modules/classes/spawn/collision/colliderBase")
 
 ---The preview helpers of an entity's components: the shapes World Builder draws for the matching
----spawnables (light shapes, range spheres, volume boxes, collider shapes, markers), bound to the
----component so they follow it.
+---spawnables (light shapes, range spheres, volume boxes, collider shapes, markers, interaction
+---roots), bound to the component so they follow it.
 ---
 ---A component's helpers show while the entity's Visualize (`previewed`) is on and the component's own
 ---toggle is on. A toggle that was never set follows the settings `componentHelpersDefault` and
@@ -119,8 +119,42 @@ local function colliderParts(collider, color)
     return {}
 end
 
+local INTERACTION_ROOT_COLOR = "aqua"
+local INTERACTION_ROOT_RADIUS = 0.08
+local INTERACTION_ROOT_BAR = 0.01
+
+---The interaction root of a `gameinteractionsComponent`: a marker at `interactionRootOffset` and a bar
+---from the component to it. The engine places the hotspot at the component's world transform
+---translated by the offset in the component's local frame (`GetInteractionTransform`), and every
+---layer shape of the `.interaction` is positioned from there.
+---@param x number
+---@param y number
+---@param z number
+---@return table[]
+local function interactionRootParts(x, y, z)
+    local offset = Vector4.new(x, y, z, 0)
+    local length = math.sqrt(x * x + y * y + z * z)
+
+    -- cube.mesh spans ±scale; turn its Z axis onto the offset.
+    local orientation = Quaternion.new(0, 0, 0, 1)
+    if length > 0.0001 then
+        local dx, dy, dz = x / length, y / length, z / length
+        local axisLength = math.sqrt(dx * dx + dy * dy)
+        if axisLength > 0.000001 then
+            orientation = Quaternion.SetAxisAngle(Vector4.new(-dy / axisLength, dx / axisLength, 0, 0), math.acos(math.max(-1, math.min(1, dz))))
+        elseif dz < 0 then
+            orientation = Quaternion.new(1, 0, 0, 0)
+        end
+    end
+
+    return {
+        { mesh = SPHERE_MESH, color = INTERACTION_ROOT_COLOR, scale = size(INTERACTION_ROOT_RADIUS), position = offset },
+        { mesh = CUBE_MESH, color = INTERACTION_ROOT_COLOR, scale = size(INTERACTION_ROOT_BAR, INTERACTION_ROOT_BAR, length / 2), orientation = orientation, position = Vector4.new(x / 2, y / 2, z / 2, 0) }
+    }
+end
+
 ---Helpers per component class, first match wins. `shape(get, component)` builds the parts, reading
----each field through `get`, which gives a value being dragged before the live component's.
+---each field (or field path) through `get`, which gives a value being dragged before the live component's.
 ---`radius` names the field a range sphere takes its radius from.
 local specs = {
     {
@@ -196,6 +230,16 @@ local specs = {
         shape = function()
             return { { mesh = SPHERE_MESH, color = "magenta", scale = size(0.15) } }
         end
+    },
+    {
+        bases = { "gameinteractionsComponent" },
+        shape = function(get)
+            return interactionRootParts(
+                tonumber(get({ "interactionRootOffset", "X" })) or 0,
+                tonumber(get({ "interactionRootOffset", "Y" })) or 0,
+                tonumber(get({ "interactionRootOffset", "Z" })) or 0
+            )
+        end
     }
 }
 
@@ -229,24 +273,40 @@ local function addPart(entRef, bindName, name, part, enabled)
     end
 end
 
----Reads a component field: a value being dragged in its panel, else a number from the instance data,
----else the live component's value. A device can change its light's live intensity, so a helper sized
----from the live value would disagree with the value set and exported.
+---Reads a component field, or a path into it such as `{ "interactionRootOffset", "X" }`: a value
+---being dragged in its panel, else a number from the instance data, else the live component's value.
+---A device can change its light's live intensity, so a helper sized from the live value would
+---disagree with the value set and exported.
 ---@param entity table
 ---@param componentID string|number
 ---@param live entIComponent
----@return fun(field: string): any
+---@return fun(field: string|string[]): any
 local function valueReader(entity, componentID, live)
     return function(field)
-        local value = entity:getComponentPendingValue(componentID, { field })
+        local path = type(field) == "table" and field or { field }
+
+        local value = entity:getComponentPendingValue(componentID, path)
         if value ~= nil then return value end
 
         for _, source in ipairs({ entity.instanceDataChanges[componentID], entity.defaultComponentData[componentID] }) do
-            local stored = type(source) == "table" and source[field]
+            local stored = source
+            for _, key in ipairs(path) do
+                stored = type(stored) == "table" and stored[key] or nil
+            end
             if type(stored) == "number" then return stored end
         end
 
-        return live[field]
+        -- Live structs use lowercase members (Vector3.x) where the instance data has X.
+        local ok, liveValue = pcall(function()
+            local current = live
+            for _, key in ipairs(path) do
+                local nextValue = current[key]
+                if nextValue == nil and type(key) == "string" then nextValue = current[key:lower()] end
+                current = nextValue
+            end
+            return current
+        end)
+        return ok and liveValue or nil
     end
 end
 
@@ -476,6 +536,28 @@ function componentHelpers.install(entity)
 
         if clicked then
             setHelper(self, componentID, component, "shape", not state)
+        end
+    end
+
+    ---Draws the toggle for a component's shape helper as a panel button, the same switch as the one on
+    ---the component row. Call it right after the row the helper shows.
+    ---@param componentID string|number
+    ---@param component table
+    ---@param showTooltip string
+    ---@param hideTooltip string
+    function entity:drawComponentShapeToggle(componentID, component, showTooltip, hideTooltip)
+        if not componentHelpers.getSpec(tostring(component["$type"] or "")) then return end
+
+        local state = self:isComponentHelperOn(componentID, "shape")
+
+        ImGui.SameLine()
+        ImGui.BeginDisabled(not self.previewed)
+        local newState, toggled = style.toggleButton(IconGlyphs.HospitalMarker .. "##componentHelperShapePanel" .. tostring(componentID), state)
+        ImGui.EndDisabled()
+        style.tooltip((not self.previewed and VISUALIZE_OFF_TOOLTIP) or (state and hideTooltip or showTooltip))
+
+        if toggled then
+            setHelper(self, componentID, component, "shape", newState)
         end
     end
 

@@ -157,6 +157,57 @@ local emitterPanel = componentUI.dataPanel({
     }
 })
 
+local INTERACTION_ROOT_TOOLTIP = "Moves the interaction area away from the component, in meters."
+
+---interactionRootOffset as X/Y/Z drags that move the root helper while dragged, with its helper toggle.
+local function drawInteractionRootOffset(entity, componentID, component, componentChanges, max)
+    local axes = { "X", "Y", "Z" }
+    local modified = false
+    for _, axis in ipairs(axes) do
+        local path = { "interactionRootOffset", axis }
+        modified = modified or entity:getComponentPendingValue(componentID, path) ~= nil or componentUI.isPathModified(component, componentChanges, path)
+    end
+
+    componentUI.drawLabelRow("Root Offset", max, modified)
+
+    style.pushStyleColor(modified, ImGuiCol.Text, style.regularColor)
+    for index, axis in ipairs(axes) do
+        local path = { "interactionRootOffset", axis }
+        if index > 1 then ImGui.SameLine() end
+
+        local value = tonumber(entity:getComponentDisplayValue(componentID, component, componentChanges, path)) or 0
+        local newValue, changed, finished = style.trackedDragFloat(entity.object, componentUI.getWidgetID(componentID, path), value, 0.01, -100, 100, "%.2f " .. axis, 60)
+        style.tooltip(INTERACTION_ROOT_TOOLTIP)
+
+        if changed then
+            entity:setComponentPendingValue(componentID, path, newValue)
+        end
+        if finished then
+            local finalValue = changed and newValue or entity:getComponentPendingValue(componentID, path)
+            if finalValue ~= nil then
+                entity:commitComponentValue(componentID, path, finalValue)
+            end
+        end
+    end
+    entity:drawResetProp(componentID, { "interactionRootOffset" }, "Vector3")
+    style.popStyleColor(modified)
+
+    entity:drawComponentShapeToggle(componentID, component, "Show the interaction root", "Hide the interaction root")
+end
+
+local interactionPanel = componentUI.dataPanel({
+    sections = {
+        {
+            rows = {
+                { path = { "definitionResource" }, kind = "property" },
+                { path = { "interactionRootOffset" }, label = "Root Offset", kind = "custom", draw = drawInteractionRootOffset },
+                { path = { "layerOverrides" }, kind = "property" },
+                { path = { "isEnabled" }, label = "Enabled", kind = "bool" }
+            }
+        }
+    }
+})
+
 local function isObjectTypeMode(component, componentChanges)
     return componentUI.getValue(component, componentChanges, { "decalRenderMode" }) == "DRM_ObjectType"
 end
@@ -191,6 +242,7 @@ function componentPanels.register()
     componentUI.registerPanel({ "entDecalComponent" }, decalPanel)
     componentUI.registerPanel({ "gameaudioSoundComponentBase" }, soundPanel)
     componentUI.registerPanel({ "gameAudioEmitterComponent" }, emitterPanel)
+    componentUI.registerPanel({ "gameinteractionsComponent" }, interactionPanel)
 end
 
 return componentPanels
