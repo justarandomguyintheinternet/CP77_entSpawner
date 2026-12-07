@@ -11,7 +11,8 @@ local streamingBox = require("modules/utils/pipeline/streamingBox")
 local soundSystemData = require("modules/utils/data/soundSystem")
 local moddedAssetsUI = require("modules/ui/moddedAssetsUI")
 
-local minScriptVersion = "1.0.5"
+-- 1.0.6 is the first script that reads `nodeFlags` and `streamingPriority`.
+local minScriptVersion = "1.0.6"
 local sectorCategory
 local ELEVATOR_FLOOR_TERMINAL_CONTROLLER_CLASS = "ElevatorFloorTerminalControllerPS"
 local SOUND_SYSTEM_CONTROLLER_CLASS = soundSystemData.SOUND_SYSTEM_CONTROLLER_CLASS
