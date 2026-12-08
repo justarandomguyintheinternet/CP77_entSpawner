@@ -1222,6 +1222,8 @@ function groupExportManager.start(request)
     runtime.project = {
         name = utils.createFileName(request.projectName):lower():gsub(" ", "_"),
         xlFormat = request.xlFormat,
+        -- Import root under the WolvenKit project's `archive` folder; omitted = `name`.
+        archivePath = request.archivePath ~= "" and request.archivePath or nil,
         sectors = {},
         devices = {},
         psEntries = {},

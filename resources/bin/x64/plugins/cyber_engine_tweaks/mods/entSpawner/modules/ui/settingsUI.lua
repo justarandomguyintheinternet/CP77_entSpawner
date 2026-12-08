@@ -15,6 +15,7 @@ local input = require("modules/utils/core/input")
 local saveState = require("modules/utils/project/saveState")
 local logger = require("modules/utils/core/logger")
 local persistenceManager = require("modules/utils/pipeline/persistenceManager")
+local pipelineCommon = require("modules/utils/pipeline/common")
 
 local colliderColors = { "Red", "Green", "Blue" }
 local streamingPresetLabels = { "Interior", "Street", "District", "Landscape", "To the Moon" }
@@ -879,6 +880,16 @@ local function drawDefaultsSection()
         settings.save()
     end
     style.tooltip("Default format for the generated .xl file in the Export tab.")
+
+    -- Fills the row, leaving room for the label on the right.
+    local archivePathLabelWidth = ImGui.CalcTextSize("Default archive path") + ImGui.GetStyle().ItemInnerSpacing.x
+    ImGui.SetNextItemWidth(math.max(100 * style.viewSize, (tonumber((ImGui.GetContentRegionAvail())) or 0) - archivePathLabelWidth))
+    local archivePath, archivePathChanged = style.prefixedInputTextWithHint("Default archive path", pipelineCommon.ARCHIVE_PATH_PREFIX, "", settings.defaultArchivePath or "", 260)
+    if archivePathChanged then
+        settings.defaultArchivePath = archivePath
+        settings.save()
+    end
+    style.tooltip("Base of the Export tab's Archive Path, joined to the export name: archive/<this path>/<export name>.\nLeave empty for archive/<export name>.")
 
     local variantDefaultState = settings.defaultVariantOn == true and 0 or 1
     local variantDefaultStateIndex, variantDefaultStateChanged = ImGui.Combo("Default variant state", variantDefaultState, variantDefaultStateLabels, #variantDefaultStateLabels)

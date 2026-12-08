@@ -13,6 +13,8 @@ local moddedAssetsUI = require("modules/ui/moddedAssetsUI")
 
 -- 1.0.6 is the first script that reads `nodeFlags` and `streamingPriority`.
 local minScriptVersion = "1.0.6"
+-- 1.0.7 is the first script that reads `archivePath`; required only when it differs from the export name.
+local archivePathScriptVersion = "1.0.7"
 local sectorCategory
 local ELEVATOR_FLOOR_TERMINAL_CONTROLLER_CLASS = "ElevatorFloorTerminalControllerPS"
 local SOUND_SYSTEM_CONTROLLER_CLASS = soundSystemData.SOUND_SYSTEM_CONTROLLER_CLASS
@@ -52,6 +54,9 @@ local streamingPresetExtents = {
 exportUI = {
     projectName = "",
     xlFormat = 0,
+    archivePath = "",
+    ---Where `archivePath` comes from, by priority: "manual" (edited), "template", "auto" (regenerated).
+    archivePathSource = "auto",
     groups = {},
     templates = {},
     spawner = nil,
@@ -106,6 +111,29 @@ function exportUI.init(spawner)
     exportUI.spawner = spawner
 end
 
+
+---@return string folder Export name as a normalized archive path segment.
+local function getProjectFolder()
+    return pipelineCommon.normalizeArchivePath(utils.createFileName(exportUI.projectName or ""))
+end
+
+---Default archive path joined to the export name with `/`.
+---@return string
+local function getAutoArchivePath()
+    local base = pipelineCommon.normalizeArchivePath(settings.defaultArchivePath)
+    local folder = getProjectFolder()
+
+    if base == "" then return folder end
+    if folder == "" then return base end
+    return base .. "/" .. folder
+end
+
+---Archive path used by the export: the field's value unless regenerated or empty.
+---@return string
+function exportUI.resolveArchivePath()
+    local path = exportUI.archivePathSource ~= "auto" and pipelineCommon.normalizeArchivePath(exportUI.archivePath) or ""
+    return path ~= "" and path or getAutoArchivePath()
+end
 
 local function drawVariantsTooltip()
     ImGui.SameLine()
@@ -643,6 +671,12 @@ function exportUI.loadTemplate(data)
     end
 
     exportUI.xlFormat = data.xlFormat or 0
+    if type(data.archivePath) == "string" and data.archivePath ~= "" then
+        exportUI.archivePath = data.archivePath
+        exportUI.archivePathSource = "template"
+    else
+        exportUI.archivePathSource = "auto"
+    end
     exportUI.projectName = data.projectName
 end
 
@@ -1404,24 +1438,57 @@ function exportUI.draw()
     style.sectionHeaderStart("Properties")
 
     if not exportUI.mainPropertiesWidth then
-        exportUI.mainPropertiesWidth = utils.getTextMaxWidth({ "Project Name", "XL Format" }) + ImGui.GetStyle().ItemSpacing.x + ImGui.GetCursorPosX()
+        exportUI.mainPropertiesWidth = utils.getTextMaxWidth({ "Project Name", "Archive Path", "XL Format" }) + ImGui.GetStyle().ItemSpacing.x + ImGui.GetCursorPosX()
     end
+
+    -- Both fields fill the row up to a shared button column; the buttons are placed at its X rather
+    -- than after the field's item box, so the clear and regenerate buttons line up.
+    local styleData = ImGui.GetStyle()
+    local rowButtonWidth = math.max(ImGui.CalcTextSize(IconGlyphs.Close), ImGui.CalcTextSize(IconGlyphs.Refresh)) + 2 * styleData.FramePadding.x
 
     style.pushStyleColor(exportUI.projectName == "" and exportUI.exportHovered, ImGuiCol.Text, 0xFF0000FF)
     ImGui.Text("Project Name")
     style.popStyleColor(exportUI.projectName == "" and exportUI.exportHovered)
     ImGui.SameLine()
-    ImGui.SetNextItemWidth(200 * style.viewSize)
     ImGui.SetCursorPosX(exportUI.mainPropertiesWidth)
+    local rowInputWidth = math.max(100 * style.viewSize, (tonumber((ImGui.GetContentRegionAvail())) or 0) - rowButtonWidth - styleData.ItemSpacing.x)
+    local rowButtonX = exportUI.mainPropertiesWidth + rowInputWidth + styleData.ItemSpacing.x
+    ImGui.SetNextItemWidth(rowInputWidth)
     exportUI.projectName = style.inputTextWithHint('##name', 'Export name...', exportUI.projectName, 100)
     if exportUI.projectName ~= "" then
         ImGui.SameLine()
+        ImGui.SetCursorPosX(rowButtonX)
         style.pushButtonNoBG(true)
         if ImGui.Button(IconGlyphs.Close .. "##clearExportProjectName") then
             exportUI.projectName = ""
         end
         style.pushButtonNoBG(false)
     end
+
+    local autoArchivePath = getAutoArchivePath()
+    if exportUI.archivePathSource == "auto" then
+        exportUI.archivePath = autoArchivePath
+    end
+
+    ImGui.Text("Archive Path")
+    ImGui.SameLine()
+    ImGui.SetCursorPosX(exportUI.mainPropertiesWidth)
+    ImGui.SetNextItemWidth(rowInputWidth)
+    local archivePath, archivePathChanged = style.prefixedInputTextWithHint('##archivePath', pipelineCommon.ARCHIVE_PATH_PREFIX, autoArchivePath, exportUI.archivePath, 260)
+    if archivePathChanged then
+        exportUI.archivePath = archivePath
+        exportUI.archivePathSource = "manual"
+    end
+    style.tooltip("Folder, inside the WolvenKit project's archive folder, the import writes the sectors, streaming block and device files to.\n\nResolved: archive/" .. exportUI.resolveArchivePath())
+
+    ImGui.SameLine()
+    ImGui.SetCursorPosX(rowButtonX)
+    style.pushButtonNoBG(true)
+    if ImGui.Button(IconGlyphs.Refresh .. "##refreshExportArchivePath") then
+        exportUI.archivePathSource = "auto"
+    end
+    style.pushButtonNoBG(false)
+    style.tooltip("Regenerate from the default archive path (Settings > Default values) and the export name:\narchive/" .. autoArchivePath)
 
     ImGui.Text("XL Format")
     ImGui.SameLine()
@@ -1504,6 +1571,8 @@ function exportUI.draw()
         local data = {
             projectName = exportUI.projectName,
             xlFormat = exportUI.xlFormat,
+            -- Only a custom path: a regenerated one follows the defaults when the template is loaded.
+            archivePath = exportUI.archivePathSource ~= "auto" and pipelineCommon.normalizeArchivePath(exportUI.archivePath) or nil,
             groups = utils.deepcopy(exportUI.groups)
         }
         local saved, saveErr = config.saveFile("data/exportTemplates/" .. exportUI.projectName .. ".json", data)
@@ -2422,11 +2491,16 @@ function exportUI.export(mode)
 
     resetPendingInteractionRecords()
 
+    -- Written only when it differs from the export name, which the import already falls back to.
+    local archivePath = exportUI.resolveArchivePath()
+    if archivePath == getProjectFolder() then archivePath = "" end
+
     groupExportManager.start({
         spawner = exportUI.spawner,
         projectName = exportUI.projectName,
         xlFormat = exportUI.xlFormat,
-        version = minScriptVersion,
+        archivePath = archivePath,
+        version = archivePath ~= "" and archivePathScriptVersion or minScriptVersion,
         groups = exportUI.groups,
         sectorCategory = sectorCategory,
         shouldExportNode = shouldExportNode,

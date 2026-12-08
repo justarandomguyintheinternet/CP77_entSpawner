@@ -245,4 +245,29 @@ function pipelineCommon.normalizeVariantName(variantName)
     return normalized, false
 end
 
+---Normalizes an export archive path, relative to the WolvenKit project's `archive` folder.
+---Lowercase, `/` separators (`\` accepted), no leading `archive` segment, no empty/`.`/`..` segment, file name
+---characters sanitized.
+---@param path string?
+---@return string normalized Empty when nothing usable remains.
+function pipelineCommon.normalizeArchivePath(path)
+    local segments = {}
+
+    for segment in tostring(path or ""):lower():gsub("\\", "/"):gmatch("[^/]+") do
+        segment = utils.createFileName(utils.trimString(segment))
+        if segment ~= "" and segment ~= "." and segment ~= ".." then
+            table.insert(segments, segment)
+        end
+    end
+
+    if segments[1] == "archive" then
+        table.remove(segments, 1)
+    end
+
+    return table.concat(segments, "/")
+end
+
+---Fixed prefix shown in archive path inputs: paths are relative to the project's `archive` folder.
+pipelineCommon.ARCHIVE_PATH_PREFIX = "archive/"
+
 return pipelineCommon

@@ -667,6 +667,46 @@ function style.inputTextWithHint(...)
     return newValue, changed
 end
 
+---`style.inputTextWithHint` with a fixed, muted prefix inside the frame, before the text.
+---ImGui scrolls input text across the whole frame, padding included, so the input is drawn under a
+---clip rect starting after the prefix; frame and resting border are drawn here, unclipped.
+---@param label string Widget label / ID.
+---@param prefix string
+---@param hint string
+---@param value string
+---@param maxLength integer
+---@return string newValue
+---@return boolean changed
+function style.prefixedInputTextWithHint(label, prefix, hint, value, maxLength)
+    local styleData = ImGui.GetStyle()
+    local padX, padY = styleData.FramePadding.x, styleData.FramePadding.y
+    local rounding = styleData.FrameRounding
+    local width = ImGui.CalcItemWidth()
+    local height = ImGui.GetFrameHeight()
+    local textX = padX + ImGui.CalcTextSize(prefix)
+    local x, y = ImGui.GetCursorScreenPos()
+    local drawList = ImGui.GetWindowDrawList()
+    local bg = style.panelFrameBg
+    local border = style.panelFrameBorder
+
+    ImGui.ImDrawListAddRectFilled(drawList, x, y, x + width, y + height, ImGui.GetColorU32(bg[1], bg[2], bg[3], bg[4]), rounding)
+    ImGui.ImDrawListAddRect(drawList, x, y, x + width, y + height, ImGui.GetColorU32(border[1], border[2], border[3], border[4]), rounding, 0, INPUT_BORDER_SIZE)
+    ImGui.ImDrawListAddText(drawList, x + padX, y + padY, style.mutedColor, prefix)
+
+    style.pushOutlinedInput()
+    ImGui.PushStyleColor(ImGuiCol.FrameBg, 0, 0, 0, 0)
+    ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0)
+    ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, textX, padY)
+    ImGui.PushClipRect(x + textX, y, x + width + 100000, y + height, true)
+    local newValue, changed = ImGui.InputTextWithHint(label, hint, value, maxLength)
+    ImGui.PopClipRect()
+    ImGui.PopStyleVar(2)
+    ImGui.PopStyleColor()
+    style.popOutlinedInput(label)
+
+    return newValue, changed
+end
+
 -- While an input is active, ImGui keeps an internal text copy and can keep showing it after the
 -- external value has been emptied. Changing the widget id for one frame retires that copy.
 ---@type table<string, {count: integer, refocus: boolean}>
