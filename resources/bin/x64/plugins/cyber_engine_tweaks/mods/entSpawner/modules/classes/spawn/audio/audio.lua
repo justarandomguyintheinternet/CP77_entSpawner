@@ -179,7 +179,7 @@ function sound:draw()
             self:updateScale()
         end
         style.popGreyedOut(matched)
-        style.tooltip(string.format("Match the event's own attenuation range (%.2fm).\nShipped emitters do exactly this in 79%% of cases.", attenuation))
+        style.tooltip(string.format("Match the event's own attenuation range (%.2fm).", attenuation))
     end
 
     style.mutedText("Occlusion")

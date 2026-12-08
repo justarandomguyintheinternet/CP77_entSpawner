@@ -469,7 +469,7 @@ function physicalDestruction:draw()
     ImGui.SameLine()
     ImGui.SetCursorPosX(self.maxPropertyWidth)
     self.forceAutoHideDistance = style.trackedDragFloat(self.object, "##forceAutoHideDistance", self.forceAutoHideDistance, 0.1, 0, 1000, "%.1f")
-    style.tooltip("Distance at which the mesh stops rendering. 0 lets the game decide, which is what it does for 82% of these nodes.")
+    style.tooltip("Distance at which the mesh stops rendering. 0 lets the game decide.\nRecommended value: 0.")
 
     -- Everything from here down is destruction specific and gets pre-filled from the per
     -- mesh survey, so it is explained once instead of in every tooltip.
@@ -481,7 +481,7 @@ function physicalDestruction:draw()
     -- Helper text goes through the combo's own tooltip: a second style.tooltip call would
     -- open a separate tooltip window on top of it.
     self.simulationType, changed = style.trackedCombo(self.object, "##simulationType", self.simulationType, self.simulationTypeEnum, 110, {
-        tooltip = "Kinematic keeps the mesh in place until something hits it, Static never moves at all. The game uses Kinematic for 82% of these nodes and Static for 17%."
+        tooltip = "Kinematic keeps the mesh in place until something hits it, Static never moves at all.\nRecommended value: Kinematic."
     })
     self:updateFull(changed)
 
@@ -502,7 +502,7 @@ function physicalDestruction:draw()
     ImGui.SameLine()
     ImGui.SetCursorPosX(self.maxPropertyWidth)
     self.damageThreshold = style.trackedDragFloat(self.object, "##damageThreshold", self.damageThreshold, 0.1, 0, 10000, "%.2f")
-    style.tooltip("Damage below this is ignored entirely. The game uses 1 for 98% of these nodes.")
+    style.tooltip("Damage below this is ignored entirely.\nRecommended value: 1.")
 
     style.mutedText("Damage Endurance")
     ImGui.SameLine()
@@ -550,7 +550,7 @@ function physicalDestruction:draw()
         ImGui.SameLine()
         ImGui.SetCursorPosX(self.maxPropertyWidth)
         self.impulseToDamage = style.trackedDragFloat(self.object, "##impulseToDamage", self.impulseToDamage, 0.01, 0, 100, "%.3f")
-        style.tooltip("How much damage an impulse converts to. The game uses 1 for 99% of these nodes.")
+        style.tooltip("How much damage an impulse converts to.\nRecommended value: 1.")
 
         style.mutedText("Contact To Damage")
         ImGui.SameLine()
@@ -574,7 +574,7 @@ function physicalDestruction:draw()
         ImGui.SameLine()
         ImGui.SetCursorPosX(self.maxPropertyWidth)
         self.markEdgeChunks = style.trackedCheckbox(self.object, "##markEdgeChunks", self.markEdgeChunks)
-        style.tooltip("Treats chunks on the outside of the mesh differently, used on 13% of these nodes.")
+        style.tooltip("Treats chunks on the outside of the mesh differently.")
 
         style.mutedText("Convex For Clusters")
         ImGui.SameLine()
@@ -610,7 +610,7 @@ function physicalDestruction:draw()
         ImGui.SameLine()
         ImGui.SetCursorPosX(self.maxPropertyWidth)
         self.fractureFieldMask = style.trackedCombo(self.object, "##fractureFieldMask", self.fractureFieldMask, fractureFieldMasks, 240, {
-            tooltip = "Which fracture field sources can break this mesh. FF_Default covers 96% of the game's nodes, FF_Locomotion lets NPCs and the player break it by walking into it."
+            tooltip = "Which fracture field sources can break this mesh. FF_Locomotion lets NPCs and the player break it by walking into it.\nRecommended value: FF_Default."
         })
 
         style.mutedText("Navmesh Impact")

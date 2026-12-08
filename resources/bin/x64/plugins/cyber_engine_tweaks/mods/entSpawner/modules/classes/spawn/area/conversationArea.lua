@@ -389,7 +389,7 @@ function conversationArea:drawExpectedWorkspots(list, path)
 
     self:drawPropertyLabel("Expected Workspots")
     style.styledText(label, style.highlightColor)
-    style.tooltip("One workspot per scene actor. The player is never bound to one, so they do not count.\nShipped areas match this count 95% of the time, and carry a spare otherwise, so treat it as a minimum.")
+    style.tooltip("One workspot per scene actor. The player is never bound to one, so they do not count.\nRecommended value: this count, as a minimum.")
 end
 
 ---Draws the two per-entry playback limit overrides and the interruption preset, shared by

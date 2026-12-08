@@ -363,7 +363,7 @@ function occluder:draw()
 
     self:propertyLabel("Auto-Hide Distance")
     self.autohideDistanceScale, changed, finished = style.trackedIntInput(self.object, "##autohideDistanceScale", self.autohideDistanceScale, 0, 255, 80, 1, 10)
-    style.tooltip("Auto-hide distance scale, 0 to 255.\nVanilla keeps 255 on 80% of occluders, then 80, 50 or 100.")
+    style.tooltip("Auto-hide distance scale, 0 to 255.\nRecommended value: 255.")
     -- A step button click changes the value without a deactivation.
     if finished or (changed and not ImGui.IsItemActive()) then
         self:respawn()

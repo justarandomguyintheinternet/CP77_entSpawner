@@ -240,7 +240,7 @@ function bakedDestruction:draw()
         "meshFracturedSearch",
         destructionData.getFracturedMeshOptions(),
         "Search or type a path...",
-        "Pre-fractured mesh swapped in when the destruction triggers. Leave empty to keep the intact mesh, which is what the game does for 71% of these nodes.\nThe list holds the fractured meshes the game uses, any other .mesh path can be typed in."
+        "Pre-fractured mesh swapped in when the destruction triggers. Leave empty to keep the intact mesh.\nThe list holds the fractured meshes the game uses, any other .mesh path can be typed in."
     )
     self:updateFull(self.meshFractured ~= previousFractured)
 
@@ -253,7 +253,7 @@ function bakedDestruction:draw()
     ImGui.SameLine()
     ImGui.SetCursorPosX(self.maxPropertyWidth)
     self.meshFracturedAppearance = style.trackedTextField(self.object, "##meshFracturedAppearance", self.meshFracturedAppearance, "None", 220)
-    style.tooltip("Appearance used on the fractured mesh. \"None\" keeps its default, which is what the game uses for 96% of these nodes.")
+    style.tooltip("Appearance used on the fractured mesh. \"None\" keeps its default.\nRecommended value: None.")
 
     style.mutedText("Animation Frames")
     ImGui.SameLine()
@@ -311,13 +311,13 @@ function bakedDestruction:draw()
         ImGui.SameLine()
         ImGui.SetCursorPosX(self.maxPropertyWidth)
         self.damageThreshold = style.trackedDragFloat(self.object, "##damageThreshold", self.damageThreshold, 0.1, 0, 10000, "%.2f")
-        style.tooltip("Damage below this is ignored entirely. The game uses 10 for 99% of these nodes.")
+        style.tooltip("Damage below this is ignored entirely.\nRecommended value: 10.")
 
         style.mutedText("Damage Endurance")
         ImGui.SameLine()
         ImGui.SetCursorPosX(self.maxPropertyWidth)
         self.damageEndurance = style.trackedDragFloat(self.object, "##damageEndurance", self.damageEndurance, 0.1, 0, 10000, "%.2f")
-        style.tooltip("How much damage the mesh takes before the animation triggers. The game uses 20 for 99% of these nodes.")
+        style.tooltip("How much damage the mesh takes before the animation triggers.\nRecommended value: 20.")
 
         ImGui.TreePop()
     end
