@@ -3403,6 +3403,8 @@ function spawnUI.spawnNew(entry, class, isFavorite, options)
     spawnUI.stopActiveAssetPreview()
 
     local parent = spawnUI.getSpawnTargetParent()
+    -- Loaded already hidden: spawning then despawning in one frame (in addChild) kills an AI Spot's NPC mid-registration and crashes the game.
+    local parentHidden = not parent.visible or parent.hiddenByParent
 
     local new = require("modules/classes/editor/spawnableElement"):new(spawnUI.spawnedUI)
     local pos, rot, facesCamera = spawnUI.getSpawnNewPosition()
@@ -3466,6 +3468,7 @@ function spawnUI.spawnNew(entry, class, isFavorite, options)
         ---@type positionable
         new = require(entry.data.modulePath):new(spawnUI.spawnedUI)
         data.visible = false
+        data.hiddenByParent = parentHidden
 
         new:load(data, true) -- Load without spawning
         -- Captured before placement, so the reset actions restore what the prefab was saved with.
@@ -3480,6 +3483,7 @@ function spawnUI.spawnNew(entry, class, isFavorite, options)
         new:load({
             name = entry.fileName or utils.getFileName(entry.name),
             modulePath = new.modulePath,
+            hiddenByParent = parentHidden,
             spawnable = data
         })
     end
@@ -3501,7 +3505,9 @@ function spawnUI.spawnNew(entry, class, isFavorite, options)
     new.selected = true
     spawnUI.spawnedUI.unselectAll()
 
-    if utils.isA(new, "spawnableElement") and snap and new.spawnable.bBoxLoaded ~= nil then
+    -- A hidden element never spawns, so waiting for its bbox would never end.
+    local spawnsNow = not parentHidden and not loadHidden
+    if utils.isA(new, "spawnableElement") and snap and spawnsNow and new.spawnable.bBoxLoaded ~= nil then
         local position = spawnUI.popupSpawnHit.result.position
         local normal = spawnUI.popupSpawnHit.result.normal
         local spawnLifetimeToken = new.spawnable.getSpawnLifetimeToken and new.spawnable:getSpawnLifetimeToken() or nil

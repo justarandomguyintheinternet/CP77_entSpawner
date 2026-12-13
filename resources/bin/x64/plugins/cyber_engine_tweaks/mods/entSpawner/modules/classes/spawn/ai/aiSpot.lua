@@ -956,7 +956,8 @@ function aiSpot:onAssemble(entity)
     local component = entity:FindComponentByName("workspot")
     component.workspotResource = ResRef.FromString(self.spawnData)
 
-    if self.spawnNPC then
+    -- Despawned while spawning: onAttached despawns at once, and deleting an NPC still registering crashes PopulationSystem.
+    if self.spawnNPC and not self.despawning then
         self.apps = {}
 
         local spec = DynamicEntitySpec.new()
