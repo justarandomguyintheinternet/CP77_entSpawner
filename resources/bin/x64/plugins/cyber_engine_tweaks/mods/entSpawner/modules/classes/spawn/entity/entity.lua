@@ -2730,6 +2730,43 @@ end
 ---@param max number Maximum width of a label text
 ---@param propertySearch string?
 ---@param showAllChildren boolean?
+---Draws a class's `debug*` properties under a collapsible "Debug" node, forced open while a search matches one.
+---@param componentID string
+---@param path table Path to the class holding the properties
+---@param data table
+---@param keys string[]
+---@param propertySearch string?
+---@param showAllChildren boolean?
+function entity:drawDebugProperties(componentID, path, data, keys, propertySearch, showAllChildren)
+    if #keys == 0 then return end
+
+    if type(propertySearch) == "string" and propertySearch ~= "" and not showAllChildren then
+        local anyMatch = false
+        for _, key in ipairs(keys) do
+            if utils.matchesPropertySearchEntry(key, data[key], propertySearch, {}) then
+                anyMatch = true
+                break
+            end
+        end
+        if not anyMatch then return end
+        ImGui.SetNextItemOpen(true)
+    end
+
+    local max = 0
+    for _, key in ipairs(keys) do
+        max = math.max(max, ImGui.CalcTextSize(key))
+    end
+
+    if ImGui.TreeNodeEx("Debug##" .. tostring(componentID) .. table.concat(path, "/"), ImGuiTreeNodeFlags.SpanFullWidth) then
+        for _, key in ipairs(keys) do
+            local propPath = utils.deepcopy(path)
+            table.insert(propPath, key)
+            self:drawInstanceDataProperty(componentID, key, data[key], propPath, max, propertySearch, showAllChildren)
+        end
+        ImGui.TreePop()
+    end
+end
+
 function entity:drawTableProp(componentID, key, data, path, max, modified, propertySearch, showAllChildren)
     -- Step one down, to avoid handle structure, gets really fucking ugly later
     if data.HandleId then
@@ -2911,15 +2948,21 @@ function entity:drawTableProp(componentID, key, data, path, max, modified, prope
             for key, _ in pairs(data) do table.insert(keys, key) end
         end
 
+        local debugKeys = {}
         for _, propKey in pairs(keys) do
-            local entry = data[propKey]
-            local propPath = utils.deepcopy(path)
-            table.insert(propPath, propKey)
-            self:drawInstanceDataProperty(componentID, propKey, entry, propPath, max, propertySearch, showAllChildren)
+            if type(propKey) == "string" and propKey:match("^debug") then
+                table.insert(debugKeys, propKey)
+            else
+                local entry = data[propKey]
+                local propPath = utils.deepcopy(path)
+                table.insert(propPath, propKey)
+                self:drawInstanceDataProperty(componentID, propKey, entry, propPath, max, propertySearch, showAllChildren)
+            end
         end
 
         self:drawNullHandlePickers(componentID, path, data, max, propertySearch, showAllChildren)
         self:drawNullHandleCreators(componentID, path, data, max, propertySearch, showAllChildren)
+        self:drawDebugProperties(componentID, path, data, debugKeys, propertySearch, showAllChildren)
         self:drawAddArrayEntry(info.propType, componentID, path, data)
 
         ImGui.TreePop()
