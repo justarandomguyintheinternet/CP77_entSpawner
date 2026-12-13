@@ -439,15 +439,13 @@ local function convertSimple(propValue, propClass, prop)
         propData = tostring(CRUIDToHash(propValue)):gsub("ULL", "")
     elseif propClass == "TweakDBID" then
         if propValue then
-            if propValue.value:match("<TDBID:") then
-                local hash = propValue.value:match(":.*:"):gsub(":", "")
-                local length = propValue.value:match(":..>"):gsub(":", ""):gsub(">", "")
-                local hex = "0x" .. length .. hash
-
+            if propValue.value:match("^<TDBID:") then
+                -- Unnamed ID: uint64 = length << 32 | hash. Read from the fields, since `.value`
+                -- gains a third (offset) field for flat IDs.
                 propData = {
                     ["$type"] = "TweakDBID",
                     ["$storage"] = "uint64",
-                    ["$value"] = tostring(tonumber(hex))
+                    ["$value"] = tostring(propValue.length * 4294967296 + propValue.hash)
                 }
             else
                 propData = {
@@ -916,7 +914,13 @@ local function importSimple(value, propType)
     elseif propType == "CRUID" then
         propData = CreateCRUID(loadstring("return " .. value .. "ULL", "")())
     elseif propType == "TweakDBID" then
-        propData = TweakDBID.new(value["$value"])
+        -- TweakDBID.new(string) hashes the text: a uint64 ID ("0" = null) must be rebuilt from hash + length.
+        if value["$storage"] == "uint64" then
+            local id = loadstring("return " .. tostring(value["$value"]) .. "ULL", "")()
+            propData = TweakDBID.new(tonumber(id % 0x100000000ULL), tonumber((id / 0x100000000ULL) % 0x100ULL))
+        else
+            propData = TweakDBID.new(value["$value"])
+        end
     elseif propType == "NodeRef" then
         if value["$storage"] == "string" then
             propData = CreateNodeRef(value["$value"])
