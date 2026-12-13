@@ -252,6 +252,9 @@ local function normalizeAppearanceOptions(appearances)
     return options
 end
 
+---Default appearance of an asset: the first option naming "default", else the first option.
+---@param options string[]
+---@return string
 local function getPreferredAppearanceOption(options)
     for _, option in ipairs(options or {}) do
         local cleanOption = sanitizeValue(option)
@@ -266,28 +269,6 @@ local function getPreferredAppearanceOption(options)
     end
 
     return "default"
-end
-
-local function resolvePreferredOption(selected, options, fallback)
-    local cleanFallback = sanitizeValue(fallback ~= nil and fallback or "default")
-    if cleanFallback == "" then
-        cleanFallback = "default"
-    end
-
-    local cleanSelected = sanitizeValue(selected)
-    if cleanSelected ~= "" then
-        return cleanSelected
-    end
-
-    if #options == 0 then
-        return cleanFallback
-    end
-
-    if utils.indexValue(options, cleanFallback) ~= -1 then
-        return cleanFallback
-    end
-
-    return sanitizeValue(options[1] or "default")
 end
 
 ---Collect the hours used by the time periods of a phase.
@@ -501,6 +482,7 @@ end
 ---@field hierarchyBaseCursorX number?
 ---@field entryInitialPhaseSearch table<string, string>
 ---@field entryInitialPhaseTouched table<string, boolean>
+---@field phaseAppearanceSelector table<string, {search: string, custom: string, customNames: table<string, boolean>}> Appearance selector state per phase, keyed `entry|phase`.
 local community = setmetatable({}, { __index = visualized })
 
 function community:new()
@@ -525,7 +507,7 @@ function community:new()
 
     o.entries = {}
     o.entryRecordSearch = {}
-    o.phaseAppearanceSearch = {}
+    o.phaseAppearanceSelector = {}
     o.initializerVoiceSearch = {}
     o.initializerActionSearch = {}
     o.initializerSquadSearch = {}
@@ -801,57 +783,110 @@ function community:drawPhaseAppearances(entryKey, phaseKey, entry, phase)
     local baseAppearanceOptions, loaded = requestCharacterAppearances(entry.characterRecordId)
     local appearancesHeader = style.resolveActionLabelNoIconOnly(IconGlyphs.Hanger, "Appearances", nil)
     drawSectionHeader(appearancesHeader, #phase.appearances)
-    ImGui.SameLine()
-    if ImGui.Button("+##addAppearance") then
-        history.addAction(history.getElementChange(self.object))
-        table.insert(phase.appearances, getPreferredAppearanceOption(baseAppearanceOptions))
+
+    local stateKey = string.format("%s|%s", tostring(entryKey), tostring(phaseKey))
+    local state = self.phaseAppearanceSelector[stateKey]
+    if not state then
+        state = { search = "", custom = "", customNames = {} }
+        self.phaseAppearanceSelector[stateKey] = state
     end
-    style.tooltip("Add appearance")
+
+    local listed = {}
+    for _, option in ipairs(baseAppearanceOptions) do
+        listed[option] = true
+    end
+
+    -- Once the asset's appearances are known, an empty name or a "default" the asset does not list
+    -- stands for its default appearance, as in the AI spot preview.
+    if loaded then
+        local preferredAppearance = getPreferredAppearanceOption(baseAppearanceOptions)
+        for appKey, appearance in ipairs(phase.appearances) do
+            local name = sanitizeValue(appearance)
+            if not listed[name] and (name == "" or string.lower(name) == "default") then
+                phase.appearances[appKey] = preferredAppearance
+            end
+        end
+    end
+
+    -- The list holds one name per draw option, so the count of a name is how often it is listed.
+    local counts = {}
+    local order = {}
+    for _, appearance in ipairs(phase.appearances) do
+        local name = sanitizeValue(appearance)
+        if name ~= "" then
+            if counts[name] == nil then
+                counts[name] = 0
+                table.insert(order, name)
+            end
+            counts[name] = counts[name] + 1
+        end
+    end
+
+    -- Unlisted names stay in the selector at 0, so lowering one to 0 does not make it vanish.
+    for name, _ in pairs(counts) do
+        if not listed[name] then
+            state.customNames[name] = true
+        end
+    end
+    for name, _ in pairs(state.customNames) do
+        if not listed[name] and counts[name] == nil then
+            counts[name] = 0
+        end
+    end
+
+    local previewParts = {}
+    local tooltipLines = {}
+    for _, name in ipairs(order) do
+        table.insert(previewParts, counts[name] > 1 and string.format("%s ×%d", name, counts[name]) or name)
+        table.insert(tooltipLines, string.format("%s ×%d", name, counts[name]))
+    end
+    table.insert(tooltipLines, "")
+    table.insert(tooltipLines, loaded
+        and "Set how many times each appearance is listed. Listing one several times makes it come up more often."
+        or "Appearances are loading. Use 'default' or add a custom one.")
 
     ImGui.Indent(hierarchyIndent())
-    for appKey, _ in pairs(phase.appearances) do
-        ImGui.PushID(appKey)
-
-        local searchKey = string.format("%s|%s|%s", tostring(entryKey), tostring(phaseKey), tostring(appKey))
-        local search = self.phaseAppearanceSearch[searchKey] or ""
-        local fallbackAppearance = getPreferredAppearanceOption(baseAppearanceOptions)
-        local currentValue = resolvePreferredOption(phase.appearances[appKey], baseAppearanceOptions, fallbackAppearance)
-        local options = buildSelectorOptions(baseAppearanceOptions, currentValue)
-        phase.appearances[appKey] = currentValue
-        phase.appearances[appKey], search, _ = style.trackedSearchDropdown(
-            "##appearance",
-            "Search appearance...",
-            currentValue,
-            search,
-            options,
-            {
-                element = self.object,
-                width = style.getMaxWidth(220) - 110,
-                matchContentWidth = true,
-                allowCustom = true,
-                tooltip = loaded
-                    and "Choose an appearance or enter a custom one."
-                    or "Appearances are loading. Use 'default' or enter a custom value."
-            }
-        )
-        self.phaseAppearanceSearch[searchKey] = search
-
-        local duplicateClicked, deleteClicked = drawDuplicateDeleteButtons("duplicateAppearance", "deleteAppearance")
-        if duplicateClicked then
-            history.addAction(history.getElementChange(self.object))
-            table.insert(phase.appearances, utils.deepcopy(phase.appearances[appKey]))
-        end
-        if deleteClicked then
-            history.addAction(history.getElementChange(self.object))
-            table.remove(phase.appearances, appKey)
-            self.phaseAppearanceSearch[searchKey] = nil
-            ImGui.PopID()
-            break
-        end
-
-        ImGui.PopID()
-    end
+    local changed
+    changed, state.search, state.custom = style.drawSearchableCountCombo({
+        comboId = "##appearances",
+        previewLabel = #previewParts > 0 and table.concat(previewParts, ", ") or "None",
+        tooltip = table.concat(tooltipLines, "\n"),
+        comboWidth = style.getMaxWidth(220) * style.viewSize,
+        options = baseAppearanceOptions,
+        counts = counts,
+        element = self.object,
+        countTooltip = "How many times this appearance is listed",
+        searchValue = state.search,
+        searchHint = "Search appearance...",
+        customValue = state.custom,
+        customHint = "Custom appearance...",
+        customTooltip = "Add this appearance, or one more of it"
+    })
     ImGui.Unindent(hierarchyIndent())
+
+    if not changed then
+        return
+    end
+
+    -- Names keep the order of their first occurrence, new ones go last.
+    local added = {}
+    for name, count in pairs(counts) do
+        if count > 0 and utils.indexValue(order, name) == -1 then
+            table.insert(added, name)
+        end
+    end
+    table.sort(added)
+    for _, name in ipairs(added) do
+        table.insert(order, name)
+    end
+
+    local appearances = {}
+    for _, name in ipairs(order) do
+        for _ = 1, counts[name] do
+            table.insert(appearances, name)
+        end
+    end
+    phase.appearances = appearances
 end
 
 ---@param entryKey any

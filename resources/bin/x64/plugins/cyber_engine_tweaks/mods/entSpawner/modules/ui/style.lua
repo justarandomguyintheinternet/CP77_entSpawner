@@ -2959,6 +2959,165 @@ function style.drawSearchableMultiSelectCombo(opts)
     return changed, searchValue, createValue, createIcon, createIconSearch
 end
 
+---@class SearchableCountComboOpts
+---@field comboId string Combo ID, e.g. `##appearances`.
+---@field previewLabel string? Text of the closed combo.
+---@field tooltip string? Tooltip of the closed combo.
+---@field comboWidth number? Combo width in pixels (default `260 * viewSize`).
+---@field options string[] Listed options, in display order.
+---@field counts table<string, integer> Count of each option, edited in place. Keys missing from `options` are drawn first, tagged as custom.
+---@field element table? Element snapshotted for undo before a count changes.
+---@field maxCount integer? Highest count of one option (default `99`).
+---@field countTooltip string? Tooltip of every count input.
+---@field searchValue string? Search text (externalized state, returned).
+---@field searchHint string?
+---@field customValue string? Text of the custom option input (externalized state, returned). The input is drawn only when this is set.
+---@field customHint string?
+---@field customTooltip string? Tooltip of the custom option add button.
+---@field emptyText string?
+---@field noMatchText string?
+
+---Draw a searchable combo whose popup gives every option a count, edited with an input and +/- buttons.
+---Keys of `counts` missing from `options` are listed first and tagged as custom. The custom input adds
+---one more of the typed name, listed or not.
+---@param opts SearchableCountComboOpts
+---@return boolean changed
+---@return string searchValue
+---@return string? customValue
+function style.drawSearchableCountCombo(opts)
+    local comboId = tostring(opts.comboId)
+    local counts = opts.counts
+    local maxCount = opts.maxCount or 99
+    local searchValue = tostring(opts.searchValue or "")
+    local customValue = opts.customValue
+    local comboWidth = opts.comboWidth or (260 * style.viewSize)
+    local searchInputId = comboId .. "Search"
+    local customTag = "custom"
+    local changed = false
+
+    ImGui.SetNextItemWidth(comboWidth)
+    ImGui.SetNextWindowSizeConstraints(comboWidth, 1, 10000, style.getPopupMaxHeight())
+    local comboOpen = ImGui.BeginCombo(comboId, tostring(opts.previewLabel or ""))
+    if opts.tooltip and not comboOpen then
+        style.tooltip(opts.tooltip)
+    end
+
+    if not comboOpen then
+        return changed, searchValue, customValue
+    end
+
+    -- The popup is its own window, so without this the main window counts as unhovered
+    -- and the viewport starts taking the clicks / keys meant for the inputs.
+    input.updateContext("main")
+
+    local rows = {}
+    local listed = {}
+    for _, option in ipairs(opts.options or {}) do
+        listed[option] = true
+    end
+    local customOptions = {}
+    for option, _ in pairs(counts) do
+        if not listed[option] then
+            table.insert(customOptions, option)
+        end
+    end
+    table.sort(customOptions)
+    for _, option in ipairs(customOptions) do
+        table.insert(rows, { name = option, custom = true })
+    end
+    for _, option in ipairs(opts.options or {}) do
+        table.insert(rows, { name = option, custom = false })
+    end
+
+    if style.drawSearchClearButton(searchInputId .. "Clear", searchValue ~= "") then
+        searchValue = ""
+        style.clearSearchInput(searchInputId, true)
+    end
+    ImGui.SetNextItemWidth(220 * style.viewSize)
+    local nextSearchValue, searchChanged, searchCleared = style.searchInputTextWithHint(searchInputId, opts.searchHint or "Search...", searchValue, 100)
+    if searchChanged or searchCleared then
+        searchValue = nextSearchValue
+    end
+
+    if customValue ~= nil then
+        ImGui.SetNextItemWidth(220 * style.viewSize)
+        customValue = style.inputTextWithHint(comboId .. "Custom", opts.customHint or "Custom option...", customValue, 100)
+        local enterPressed = ImGui.IsItemDeactivated() and ImGui.IsKeyPressed(ImGuiKey.Enter)
+        local customName = utils.sanitizeText(customValue)
+        local addClicked = style.drawNoBGConditionalButton(customName ~= "", IconGlyphs.TagPlusOutline .. comboId .. "CustomAdd")
+        if customName ~= "" and opts.customTooltip then
+            style.tooltip(opts.customTooltip)
+        end
+
+        if customName ~= "" and (addClicked or enterPressed) then
+            if opts.element then
+                history.addAction(history.getElementChange(opts.element))
+            end
+            counts[customName] = math.min(maxCount, (counts[customName] or 0) + 1)
+            customValue = ""
+            changed = true
+        end
+    end
+
+    ImGui.Separator()
+
+    local search = string.lower(searchValue)
+    local visibleRows = {}
+    for _, row in ipairs(rows) do
+        if search == "" or utils.safePatternMatch(string.lower(row.name), search) then
+            table.insert(visibleRows, row)
+        end
+    end
+
+    if #rows == 0 then
+        style.mutedText(opts.emptyText or "No options available")
+    elseif #visibleRows == 0 then
+        style.mutedText(opts.noMatchText or "No matching options")
+    end
+
+    -- Every count input starts at the same x, past the widest visible name.
+    local itemSpacingX = ImGui.GetStyle().ItemSpacing.x
+    local customTagWidth = ImGui.CalcTextSize(customTag) + itemSpacingX
+    local labelWidth = 0
+    for _, row in ipairs(visibleRows) do
+        labelWidth = math.max(labelWidth, ImGui.CalcTextSize(row.name) + (row.custom and customTagWidth or 0))
+    end
+    local countX = ImGui.GetCursorPosX() + labelWidth + 2 * itemSpacingX
+
+    for idx, row in ipairs(visibleRows) do
+        ImGui.PushID(idx)
+
+        local count = counts[row.name] or 0
+        ImGui.AlignTextToFramePadding()
+        if count > 0 then
+            ImGui.Text(row.name)
+        else
+            style.mutedText(row.name)
+        end
+        if row.custom then
+            ImGui.SameLine()
+            style.styledText(customTag, style.extraMutedColor)
+            style.tooltip("Not listed by this asset")
+        end
+
+        ImGui.SameLine(countX)
+        local newCount, countChanged = style.trackedIntInput(opts.element, "##count", count, 0, maxCount, 85, 1, 10)
+        if opts.countTooltip then
+            style.tooltip(opts.countTooltip)
+        end
+        if countChanged and newCount ~= count then
+            counts[row.name] = newCount
+            changed = true
+        end
+
+        ImGui.PopID()
+    end
+
+    ImGui.EndCombo()
+
+    return changed, searchValue, customValue
+end
+
 ---Draw the expand-all / collapse-all icon button pair used above collapsible lists.
 ---@param idScope string Unique ID scope, e.g. `spawnHierarchy`.
 ---@param onExpand fun() Called when expand all is pressed.
