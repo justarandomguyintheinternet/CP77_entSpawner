@@ -2638,7 +2638,7 @@ function entity:drawNullHandleCreators(componentID, path, data, max, propertySea
             ImGui.SameLine()
             ImGui.SetCursorPosX(ImGui.GetCursorPosX() - ImGui.CalcTextSize(propName) + max)
 
-            if ImGui.Button(IconGlyphs.Plus .. " Create " .. handleClass .. "##" .. tostring(componentID) .. table.concat(path, "/") .. propName) then
+            if ImGui.Button(IconGlyphs.Plus .. " Create container##" .. tostring(componentID) .. table.concat(path, "/") .. propName) then
                 local newPath = utils.deepcopy(path)
                 table.insert(newPath, propName)
 
