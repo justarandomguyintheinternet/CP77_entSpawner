@@ -40,7 +40,7 @@ local COLLISION_PREVIEW_ARCHIVE = "scc_collision.archive"
 
 local about = {
     name = "World Builder",
-    version = "2.1.0-beta.1",
+    version = "2.1.0",
     author = "NexusGuy999 (keanuWheeze)",
     maintainer = "Akiway",
     contributors = { "spiritualspirit", "tordalor", "Spuddeh", "MisterChedda", "SunliveQ", "theCyanideX" },
