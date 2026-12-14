@@ -768,6 +768,7 @@
       "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
       "base\\characters\\base_entities\\man_base\\man_base.rig"
     ],
+    "Character.Glamdoc_NPC_Base": [],
     "Character.Goro_Puppet_Photomode": [
       "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
       "base\\characters\\base_entities\\man_base\\man_base.rig"
@@ -1495,6 +1496,11 @@
       "base\\characters\\base_entities\\man_big\\man_big.rig"
     ],
     "Character.Player_Puppet_Base": [
+      "base\\characters\\entities\\player\\deformations_rigs_wa\\player_woman_base_deformations.rig",
+      "base\\characters\\entities\\player\\player_woman_skeleton.rig",
+      "base\\characters\\entities\\player\\shadow_rig_wa\\shadow_rig_wa.rig"
+    ],
+    "Character.Player_Puppet_Glamdoc": [
       "base\\characters\\entities\\player\\deformations_rigs_wa\\player_woman_base_deformations.rig",
       "base\\characters\\entities\\player\\player_woman_skeleton.rig",
       "base\\characters\\entities\\player\\shadow_rig_wa\\shadow_rig_wa.rig"
@@ -3910,6 +3916,10 @@
     "Character.cct_dtn_glamdoc_01": [
       "base\\characters\\base_entities\\woman_base\\deformations_rigs\\woman_base_deformations.rig",
       "base\\characters\\base_entities\\woman_base\\woman_base.rig"
+    ],
+    "Character.cct_dtn_glamdoc_droid": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
     ],
     "Character.cct_dtn_guns_01": [
       "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
@@ -8859,6 +8869,10 @@
       "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
       "base\\characters\\base_entities\\man_base\\man_base.rig"
     ],
+    "Character.kangtao_android_android2_dian_ma_dtn_glamdoc": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
     "Character.kangtao_base": [],
     "Character.kangtao_base_android": [
       "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
@@ -11851,6 +11865,38 @@
       "base\\characters\\base_entities\\man_big\\deformations_rigs\\man_big_deformations.rig",
       "base\\characters\\base_entities\\man_big\\man_big.rig"
     ],
+    "Character.mq061_01_Richard_Night_70": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq061_05_Richard_Night_50": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq061_05_Richard_Night_70": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq061_07_rancho_coronado_boss": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq061_10_trauma_team": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq061_10_trauma_team_01": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq061_10_trauma_team_02": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq061_12_Richard_Night_15": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
     "Character.mq061_Aera": [
       "base\\characters\\base_entities\\woman_base\\deformations_rigs\\woman_base_deformations.rig",
       "base\\characters\\base_entities\\woman_base\\woman_base.rig"
@@ -11863,10 +11909,63 @@
       "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
       "base\\characters\\base_entities\\man_base\\man_base.rig"
     ],
+    "Character.mq061_Richard_Night_15": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq061_Richard_Night_30": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq061_Richard_Night_50": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq061_Richard_Night_50_07": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
     "Character.mq061_drone": [
       "base\\vehicles\\special\\av_militech_wyvern\\rig\\av_militech_wyvern_01.rig"
     ],
     "Character.mq061_squatter_2": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq061_squatter_main": [
+      "base\\characters\\base_entities\\woman_base\\deformations_rigs\\woman_base_deformations.rig",
+      "base\\characters\\base_entities\\woman_base\\woman_base.rig"
+    ],
+    "Character.mq062_Escape_FinalChoice_Activate_Inmates": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_Escape_FinalChoice_Android_01": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_Escape_FinalChoice_CrisisRoomLoudspeaker_01": [],
+    "Character.mq062_Escape_FinalChoice_Cyberpsycho_01": [],
+    "Character.mq062_Escape_FinalChoice_DeadInmate_01": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_Escape_FinalChoice_RiotGuard_01": [],
+    "Character.mq062_Escape_FinalChoice_RiotGuard_02": [],
+    "Character.mq062_Escape_FinalChoice_RiotGuard_03": [],
+    "Character.mq062_Escape_FinalChoice_RiotInmate_01": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_Escape_FinalChoice_RiotInmate_02": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_Escape_FinalChoice_RiotInmate_03": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_Escape_FinalChoice_RiotInmate_04": [
       "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
       "base\\characters\\base_entities\\man_base\\man_base.rig"
     ],
@@ -11878,7 +11977,55 @@
       "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
       "base\\characters\\base_entities\\man_base\\man_base.rig"
     ],
+    "Character.mq062_NCPDDispatcher": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_PrisonGuard": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_PrisonLoudspeaker": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
     "Character.mq062_Spencer_Calder": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_Stealth_Cells_Inmate_01": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_Stealth_Cells_Inmate_02": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_Stealth_Cells_Inmate_03": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_Stealth_Cells_Inmate_04": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_Stealth_Cells_Inmate_05": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_Stealth_Encounter_guard_netrunner": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_Stealth_Encounter_guards_01": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_Stealth_Encounter_guards_02": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_Stealth_Encounter_guards_03": [
       "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
       "base\\characters\\base_entities\\man_base\\man_base.rig"
     ],
@@ -11891,7 +12038,143 @@
       "base\\characters\\base_entities\\man_massive\\deformations_rig\\man_massive_deformations.rig",
       "base\\mechanical\\mech\\mch_002__centaur\\mch_002__centaur.rig"
     ],
+    "Character.mq062_arr_ncpd_hwp_gunner2_defender_mb_rare": [
+      "base\\characters\\base_entities\\man_big\\deformations_rigs\\man_big_deformations.rig",
+      "base\\characters\\base_entities\\man_big\\man_big.rig"
+    ],
+    "Character.mq062_arr_ncpd_inspector_ranged1_lexington_ma": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_arr_ncpd_police_ranged2_copperhead_ma": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_arr_ncpd_police_ranged2_lexington_ma": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_arr_ncpd_police_ranged2_saratoga_ma": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_cpz_ncpd_police_ranged2_lexington_ma": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_gle_ncpd_police_ranged2_copperhead_wa": [
+      "base\\characters\\base_entities\\woman_base\\deformations_rigs\\woman_base_deformations.rig",
+      "base\\characters\\base_entities\\woman_base\\woman_base.rig"
+    ],
     "Character.mq062_guard_intercom": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_ncpd_base": [],
+    "Character.mq062_ncpd_base_android": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_ncpd_base_drone_wyvern": [
+      "base\\vehicles\\special\\av_militech_wyvern\\rig\\av_militech_wyvern_01.rig"
+    ],
+    "Character.mq062_ncpd_base_ma": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_ncpd_base_mb": [
+      "base\\characters\\base_entities\\man_big\\deformations_rigs\\man_big_deformations.rig",
+      "base\\characters\\base_entities\\man_big\\man_big.rig"
+    ],
+    "Character.mq062_ncpd_base_wa": [
+      "base\\characters\\base_entities\\woman_base\\deformations_rigs\\woman_base_deformations.rig",
+      "base\\characters\\base_entities\\woman_base\\woman_base.rig"
+    ],
+    "Character.mq062_ncpd_guard_ma_base": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_ncpd_guard_ma_baton": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_ncpd_guard_ma_copperhead": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_ncpd_guard_ma_lexington": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_ncpd_guard_ma_saratoga": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_ncpd_guard_ma_shotgun": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_ncpd_guard_mb_base": [
+      "base\\characters\\base_entities\\man_big\\deformations_rigs\\man_big_deformations.rig",
+      "base\\characters\\base_entities\\man_big\\man_big.rig"
+    ],
+    "Character.mq062_ncpd_guard_mb_defender": [
+      "base\\characters\\base_entities\\man_big\\deformations_rigs\\man_big_deformations.rig",
+      "base\\characters\\base_entities\\man_big\\man_big.rig"
+    ],
+    "Character.mq062_ncpd_guard_nomansland": [
+      "base\\characters\\base_entities\\woman_base\\deformations_rigs\\woman_base_deformations.rig",
+      "base\\characters\\base_entities\\woman_base\\woman_base.rig"
+    ],
+    "Character.mq062_ncpd_guard_scan": [
+      "base\\characters\\base_entities\\woman_base\\deformations_rigs\\woman_base_deformations.rig",
+      "base\\characters\\base_entities\\woman_base\\woman_base.rig"
+    ],
+    "Character.mq062_ncpd_guard_techgate": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_ncpd_guard_wa_base": [
+      "base\\characters\\base_entities\\woman_base\\deformations_rigs\\woman_base_deformations.rig",
+      "base\\characters\\base_entities\\woman_base\\woman_base.rig"
+    ],
+    "Character.mq062_ncpd_guard_wa_baton": [
+      "base\\characters\\base_entities\\woman_base\\deformations_rigs\\woman_base_deformations.rig",
+      "base\\characters\\base_entities\\woman_base\\woman_base.rig"
+    ],
+    "Character.mq062_ncpd_guard_wa_copperhead": [
+      "base\\characters\\base_entities\\woman_base\\deformations_rigs\\woman_base_deformations.rig",
+      "base\\characters\\base_entities\\woman_base\\woman_base.rig"
+    ],
+    "Character.mq062_ncpd_guard_wa_lexington": [
+      "base\\characters\\base_entities\\woman_base\\deformations_rigs\\woman_base_deformations.rig",
+      "base\\characters\\base_entities\\woman_base\\woman_base.rig"
+    ],
+    "Character.mq062_ncpd_guard_wa_saratoga": [
+      "base\\characters\\base_entities\\woman_base\\deformations_rigs\\woman_base_deformations.rig",
+      "base\\characters\\base_entities\\woman_base\\woman_base.rig"
+    ],
+    "Character.mq062_ncpd_op_ma_copperhead": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_ncpd_op_ma_lexington": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_ncpd_op_wa_copperhead": [
+      "base\\characters\\base_entities\\woman_base\\deformations_rigs\\woman_base_deformations.rig",
+      "base\\characters\\base_entities\\woman_base\\woman_base.rig"
+    ],
+    "Character.mq062_ncpd_op_wa_lexington": [
+      "base\\characters\\base_entities\\woman_base\\deformations_rigs\\woman_base_deformations.rig",
+      "base\\characters\\base_entities\\woman_base\\woman_base.rig"
+    ],
+    "Character.mq062_yard_inmate_01": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
+    ],
+    "Character.mq062_yard_inmate_02": [
       "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
       "base\\characters\\base_entities\\man_base\\man_base.rig"
     ],
@@ -13627,6 +13910,10 @@
     "Character.pac_wwe_glamdoc_01": [
       "base\\characters\\base_entities\\woman_base\\deformations_rigs\\woman_base_deformations.rig",
       "base\\characters\\base_entities\\woman_base\\woman_base.rig"
+    ],
+    "Character.pac_wwe_glamdoc_droid_01": [
+      "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
+      "base\\characters\\base_entities\\man_base\\man_base.rig"
     ],
     "Character.paco": [
       "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
@@ -24560,6 +24847,10 @@
       "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
       "base\\characters\\base_entities\\man_base\\man_base.rig"
     ],
+    "Character.test_glamdoc_01": [
+      "base\\characters\\base_entities\\woman_base\\deformations_rigs\\woman_base_deformations.rig",
+      "base\\characters\\base_entities\\woman_base\\woman_base.rig"
+    ],
     "Character.tga_trailer_ma": [
       "base\\characters\\base_entities\\man_base\\deformations_rigs\\man_base_deformations.rig",
       "base\\characters\\base_entities\\man_base\\man_base.rig"
@@ -25989,6 +26280,16 @@
     "Props.mq062_King_Gun_Prop": [
       "base\\weapons\\firearms\\revolver\\techtronika_burya\\rig\\w_revolver__techtronika_burya__base1.rig",
       "base\\weapons\\firearms\\revolver\\techtronika_burya\\rig\\w_revolver__techtronika_burya__mag_std.rig"
+    ],
+    "Props.mq062_copperhead_prop": [
+      "base\\items\\prop_base_skeleton.rig",
+      "base\\weapons\\firearms\\rifle_assault\\nokota_copperhead\\rig\\w_rifle_assault__nokota_copperhead__base1.rig"
+    ],
+    "Props.mq062_prop_mine": [
+      "base\\items\\prop_base_skeleton.rig"
+    ],
+    "Props.mq062_reaper_chip_prop": [
+      "base\\items\\prop_base_skeleton.rig"
     ],
     "Props.mq301_deep_dive": [],
     "Props.mq301_vodka_bottle": [
@@ -29794,6 +30095,13 @@
     ],
     "Vehicle.mq060_yaiba_muramasa_yaibabrandclassic": [
       "base\\vehicles\\sportbike\\v_sportbike1_yaiba_kusanagi\\rig\\v_sportbike1_yaiba_kusanagi.rig"
+    ],
+    "Vehicle.mq061_av_camera_drone_base": [
+      "base\\vehicles\\base_rig\\v_base_x4_262_126_40\\v_base_x4_262_126_40.rig",
+      "base\\vehicles\\standard\\v_standard2_thorton_galena\\rig\\v_standard2_thorton_galena_01__basic_01.rig"
+    ],
+    "Vehicle.mq061_av_camera_drone_visual": [
+      "base\\vehicles\\special\\av_militech_wyvern\\rig\\av_militech_wyvern_01.rig"
     ],
     "Vehicle.mq301_kurt_delivery_car": [
       "base\\vehicles\\base_rig\\v_base_x6_479_237_77\\v_base_x6_479_237_77.rig",
