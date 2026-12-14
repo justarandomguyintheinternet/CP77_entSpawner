@@ -111,7 +111,8 @@ bool WriteTangents(void* aPoint, const RED4ext::Vector3& aIn, const RED4ext::Vec
 /// Replaces the whole point list of `spline`. Positions are node-local, exactly as they are
 /// written into a cooked sector. `automatic` may be shorter than `positions`; missing entries
 /// default to false, meaning the supplied tangents are authoritative.
-void SetSplinePoints(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void SetSplinePoints(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                     const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -327,8 +328,8 @@ bool FindClip(RED4ext::ISerializable* aEntry, RED4ext::ISerializable*& aClip, RE
 }
 
 // Engine functions WorkspotResource / WorkspotTree::OnPostLoad call to fill the hidden parts of each
-// finalAnimsets entry (cp2077-symbols + disassembly, game 3.0.88.46235). Resolved by RVA and refused when the
-// first bytes are not the expected prologue.
+// finalAnimsets entry (game addresses.json + disassembly, game 3.0.88.65183 = patch 2.51). Resolved by RVA and
+// refused when the first bytes are not the expected prologue.
 struct EngineFunction
 {
     uintptr_t rva;
@@ -337,15 +338,16 @@ struct EngineFunction
 
 // work::WorkspotTree::BakeStreaMingContexts(): AnimStreamingContext pointers at entry +0x58 / +0x68 and tree +0x108.
 constexpr EngineFunction BakeStreamingContextsFn = {
-    0x2234D0, {0x48, 0x89, 0x5C, 0x24, 0x18, 0x48, 0x89, 0x74, 0x24, 0x20, 0x55, 0x57, 0x41, 0x54, 0x41, 0x56}};
-// Unnamed: builds the AnimSetCollectionLoadingToken of an animAnimSetup (stored at entry +0x48).
+    0x1D22D00, {0x40, 0x55, 0x53, 0x56, 0x57, 0x41, 0x55, 0x41, 0x56, 0x41, 0x57, 0x48, 0x8D, 0xAC, 0x24, 0x60}};
+// Unnamed: builds the AnimSetCollectionLoadingToken of an animAnimSetup (stored at entry +0x48). It is the call
+// inside WorkspotResource::OnPostLoad's finalAnimsets loop, (out, entry + 0x10, false, false).
 constexpr EngineFunction CreateLoadingTokenFn = {
-    0x207DC50, {0x48, 0x89, 0x5C, 0x24, 0x18, 0x55, 0x56, 0x57, 0x41, 0x56, 0x41, 0x57, 0x48, 0x8D, 0x6C, 0x24}};
+    0x85CF70, {0x48, 0x89, 0x5C, 0x24, 0x18, 0x55, 0x56, 0x57, 0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41, 0x57}};
 // SharedStorage<AnimSetCollectionLoadingToken>::operator=(&&) and ~SharedStorage().
 constexpr EngineFunction AssignLoadingTokenFn = {
-    0x2204E8, {0x40, 0x53, 0x48, 0x83, 0xEC, 0x30, 0x48, 0x8D, 0x44, 0x24, 0x20, 0x0F, 0x57, 0xC0, 0x48, 0x8B}};
+    0x1840160, {0x48, 0x89, 0x74, 0x24, 0x18, 0x57, 0x48, 0x83, 0xEC, 0x40, 0x33, 0xF6, 0x48, 0x8D, 0x44, 0x24}};
 constexpr EngineFunction ReleaseLoadingTokenFn = {
-    0x220C70, {0x40, 0x53, 0x48, 0x83, 0xEC, 0x30, 0x48, 0x8B, 0xD9, 0xE8, 0x06, 0x44, 0x05, 0x00, 0x84, 0xC0}};
+    0x85F260, {0x40, 0x53, 0x48, 0x83, 0xEC, 0x40, 0x48, 0x8B, 0xD9, 0xE8, 0x72, 0x2E, 0xA4, 0xFF, 0x84, 0xC0}};
 
 constexpr uintptr_t LoadingTokenOffset = 0x48;
 
@@ -465,7 +467,8 @@ bool WriteAnimsetEntry(void* aEntry, RED4ext::ResourcePath aRig, RED4ext::Resour
 /// Retargets a preview workspot (root sequence > sequence > clip) to `animName` from `animset` on `rig`.
 /// `rig` and `animset` are depot paths or decimal path hashes.
 /// No actor may be inside the workspot while it is rewritten.
-void SetWorkspotAnimation(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void SetWorkspotAnimation(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                          const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -553,7 +556,8 @@ void SetWorkspotAnimation(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* 
 }
 
 /// WBWorkspotToolsReady() -> Bool
-void WorkspotToolsReady(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void WorkspotToolsReady(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                        const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -567,7 +571,8 @@ void WorkspotToolsReady(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aF
 }
 
 /// WBSplineToolsReady() -> Bool. Lets Lua detect the plugin and fall back to automatic tangents.
-void SplineToolsReady(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut, int64_t a4)
+void SplineToolsReady(RED4ext::IScriptable* aContext, RED4ext::CStackFrame* aFrame, bool* aOut,
+                      const RED4ext::rtti::IType* a4)
 {
     RED4EXT_UNUSED_PARAMETER(aContext);
     RED4EXT_UNUSED_PARAMETER(a4);
@@ -651,10 +656,11 @@ RED4EXT_C_EXPORT void RED4EXT_CALL Query(RED4ext::v1::PluginInfo* aInfo)
 {
     aInfo->name = PluginName;
     aInfo->author = PluginAuthor;
-    aInfo->version = RED4EXT_V1_SEMVER(1, 2, 0);
-    // Pinned: CGlobalFunction and CStackFrame layouts are compiled in and changed in 2.5, so a
-    // build for another patch must be refused rather than corrupt the heap.
-    aInfo->runtime = RED4EXT_V1_RUNTIME_VERSION_LATEST;
+    aInfo->version = RED4EXT_V1_SEMVER(1, 2, 1);
+    // Pinned: CGlobalFunction and CStackFrame layouts are compiled in and changed in 2.5, and the
+    // workspot RVAs above belong to one exe, so a build for another patch must be refused rather
+    // than corrupt the heap. Named explicitly so an SDK without 2.51 support fails to compile.
+    aInfo->runtime = RED4EXT_V1_RUNTIME_VERSION_2_51;
     aInfo->sdk = RED4EXT_V1_SDK_VERSION_CURRENT;
 }
 

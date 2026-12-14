@@ -15,7 +15,7 @@ import struct
 import sys
 import zlib
 
-DEFAULT_OODLE = "C:/Games/Cyberpunk 2077/bin/x64/oo2ext_7_win64.dll"
+DEFAULT_OODLE = "G:/GOG Games/Cyberpunk 2077/bin/x64/oo2ext_7_win64.dll"
 RECORD = 144
 NO_INSTANCE = 0xFFFFFFFF
 VERSION_2_31 = 62
