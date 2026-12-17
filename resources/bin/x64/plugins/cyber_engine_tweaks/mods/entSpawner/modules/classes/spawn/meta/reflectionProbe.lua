@@ -608,6 +608,16 @@ end
 function reflection:drawPreviewStatus()
     self:propertyLabel("Preview")
 
+    if not self.nodePreview and not self:isSpawned() then
+        if self.spawning then
+            style.mutedText(IconGlyphs.TimerSandEmpty .. " Spawning")
+        else
+            style.mutedText(IconGlyphs.EyeOffOutline .. " Hidden")
+            style.tooltip("The probe is not spawned, so nothing is previewed.")
+        end
+        return
+    end
+
     if self.nodePreview then
         local status = probePool.getStatus(self)
         if status == "active" then
