@@ -527,17 +527,17 @@ end
 
 ---@protected
 function reflection:updateScale(finished)
-    if finished then
-        self:refreshPreview()
-        return
+    local entity = self:getEntity()
+    if entity then
+        visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+        visualizer.updateScale(entity, { x = self.scale.x, y = self.scale.y, z = self.scale.z }, "box")
     end
 
-    local entity = self:getEntity()
-    if not entity then return end
-
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
-    visualizer.updateScale(entity, { x = self.scale.x, y = self.scale.y, z = self.scale.z }, "box")
-    self:syncNodePreview()
+    if finished then
+        self:refreshPreview()
+    elseif entity then
+        self:syncNodePreview()
+    end
 end
 
 ---Scale is the half-size: the influence box spans ±Scale, as measured in game for the node and the component.
