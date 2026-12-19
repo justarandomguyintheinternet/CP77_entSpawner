@@ -73,7 +73,6 @@ local config = require("modules/utils/core/config")
 ---@field public cameraZoomSpeed number
 ---@field public setLoadedGroupAsSpawnNew boolean
 ---@field public groupLoadSpeedPreset integer
----@field public exportGroupsHeight number
 ---@field public exportTemplatesHeight number
 ---@field public skipLossyConversionWarning boolean
 ---@field public skipTemplateDeleteConfirm boolean
@@ -183,7 +182,6 @@ local settingsData = {
     cameraZoomSpeed = 2.75,
     setLoadedGroupAsSpawnNew = false,
     groupLoadSpeedPreset = 1,
-    exportGroupsHeight = 260,
     exportTemplatesHeight = 160,
     skipLossyConversionWarning = false,
     skipTemplateDeleteConfirm = false,
@@ -279,6 +277,7 @@ function settingsFNs.load()
     data.tabSizes = nil
     data.headerState = nil
     data.ignoreHiddenDuringExport = nil
+    data.exportGroupsHeight = nil
     for k, v in pairs(data) do
         settingsData[k] = v
     end

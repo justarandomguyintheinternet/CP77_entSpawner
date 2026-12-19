@@ -77,12 +77,14 @@ exportUI = {
     },
     sectorPropertiesWidth = nil,
     mainPropertiesWidth = nil,
+    ---Height of the sticky "Export and Save" footer, measured on the previous frame.
+    footerHeight = 0,
+    ---Where the groups list starts inside the setup card, measured on the previous frame.
+    groupsListY = 0,
     templateDeletePopup = false,
     templateDeleteTarget = nil,
     templateDeleteDontAskAgain = false,
     templateSaveToasts = {},
-    -- One state table per divider, so the two bars do not report each other's hover.
-    groupsDivider = { hovered = false, dragging = false },
     templatesDivider = { hovered = false, dragging = false }
 }
 
@@ -361,27 +363,17 @@ local function drawGroupStreamingBoxes()
     projectedWireframe.endOverlay()
 end
 
-local GROUPS_DEFAULT_HEIGHT = 260
 local GROUPS_MIN_HEIGHT = 120
-local GROUPS_MAX_HEIGHT = 800
 
----Clamp bounds for the groups list, in scaled pixels. Shared by the list and the divider that
----resizes it, which are drawn from different places.
----@return number minSize
----@return number maxSize
-local function getGroupsHeightBounds()
-    return GROUPS_MIN_HEIGHT * style.viewSize, GROUPS_MAX_HEIGHT * style.viewSize
-end
-
+---Draws the groups list over the height left in the setup card.
 function exportUI.drawGroups()
-    local minSize, maxSize = getGroupsHeightBounds()
-    settings.exportGroupsHeight = math.max(minSize, math.min(maxSize, settings.exportGroupsHeight or GROUPS_DEFAULT_HEIGHT))
+    exportUI.groupsListY = ImGui.GetCursorPosY()
 
     ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0)
     ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, 0, 0)
     ImGui.PushStyleColor(ImGuiCol.FrameBg, 0)
 
-    ImGui.BeginChildFrame(1, 0, settings.exportGroupsHeight)
+    ImGui.BeginChildFrame(1, 0, 0)
 
     if #exportUI.groups > 0 then
         for key, group in ipairs(exportUI.groups) do
@@ -611,25 +603,6 @@ function exportUI.drawGroups()
     ImGui.PopStyleColor()
     ImGui.PopStyleVar(2)
     drawGroupStreamingBoxes()
-end
-
----The bar that resizes the groups list. Drawn under the card holding Properties and Groups rather
----than inside it, so it reads as the edge the card is resized by and spans the full tab width.
-function exportUI.drawGroupsDivider()
-    local minSize, maxSize = getGroupsHeightBounds()
-
-    local wasDragging = exportUI.groupsDivider.dragging
-    local delta, reset = style.drawHorizontalDivider("##groupsDivider", exportUI.groupsDivider)
-
-    if reset then
-        settings.exportGroupsHeight = GROUPS_DEFAULT_HEIGHT
-        settings.save()
-    elseif delta ~= 0 then
-        settings.exportGroupsHeight = math.max(minSize, math.min(maxSize, settings.exportGroupsHeight + delta))
-    elseif wasDragging and not exportUI.groupsDivider.dragging then
-        -- Written once the drag lets go, rather than on every frame of it.
-        settings.save()
-    end
 end
 
 function exportUI.loadTemplate(data)
@@ -1404,6 +1377,10 @@ function exportUI.draw()
         sectorCategory = utils.enumTable("worldStreamingSectorCategory")
     end
 
+    -- Everything above the footer scrolls on its own, so the footer stays at the bottom of the tab.
+    local _, availableHeight = ImGui.GetContentRegionAvail()
+    ImGui.BeginChild("##exportBody", 0, math.max(1, math.floor(availableHeight - exportUI.footerHeight)), false)
+
     do
         local headerX = ImGui.GetCursorPosX()
         local headerWidth = ImGui.GetContentRegionAvail()
@@ -1431,9 +1408,14 @@ function exportUI.draw()
     style.sectionHeaderEnd()
 
     -- Properties and Groups are the one thing being set up, so they sit together on a card rather
-    -- than reading as two unrelated sections of the tab. Auto-height: the Groups list inside is
-    -- resizable, so the card has to follow whatever the divider leaves it.
-    style.beginCard("##exportSetupCard", { height = "auto" })
+    -- than reading as two unrelated sections of the tab. The card reaches down to the footer and the
+    -- Groups list takes what Properties leaves; below the list's minimum height, the body scrolls.
+    local _, remainingHeight = ImGui.GetContentRegionAvail()
+    local minCardHeight = exportUI.groupsListY + GROUPS_MIN_HEIGHT * style.viewSize + ImGui.GetStyle().WindowPadding.y
+    style.beginCard("##exportSetupCard", {
+        height = math.max(minCardHeight, remainingHeight),
+        flags = ImGuiWindowFlags.NoScrollbar + ImGuiWindowFlags.NoScrollWithMouse
+    })
 
     style.sectionHeaderStart("Properties")
 
@@ -1512,9 +1494,11 @@ function exportUI.draw()
     style.sectionHeaderEnd(true)
     style.endCard()
 
-    exportUI.drawGroupsDivider()
+    ImGui.EndChild()
 
-    ImGui.Spacing()
+    -- The item spacing above this point is left out and the one trailing the footer is counted in,
+    -- so the measured height is exactly what the body has to leave free.
+    local footerStartY = ImGui.GetCursorPosY()
     ImGui.Spacing()
 
     style.sectionHeaderStart("Export and Save")
@@ -1590,6 +1574,8 @@ function exportUI.draw()
     exportUI.drawExportProgress()
 
     style.sectionHeaderEnd(true)
+
+    exportUI.footerHeight = ImGui.GetCursorPosY() - footerStartY
 end
 
 ---Adds a saved project to the export list.
