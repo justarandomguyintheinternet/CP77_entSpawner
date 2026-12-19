@@ -607,14 +607,15 @@ end
 
 function exportUI.loadTemplate(data)
     -- Keyed by uID rather than name: a template listing two projects that happen to share a name has
-    -- to bring in both, and re-loading a template must not duplicate what is already listed.
-    local existingFiles = {}
-    for _, existing in ipairs(exportUI.groups) do
+    -- to bring in both. A project already listed takes the template's settings, in place.
+    local listedIndices = {}
+    for index, existing in ipairs(exportUI.groups) do
         local fileName = exportUI.resolveGroupFileName(existing)
         if fileName then
-            existingFiles[fileName] = true
+            listedIndices[fileName] = index
         end
     end
+    local loadedFiles = {}
 
     for _, group in pairs(data.groups or {}) do
         local blob = loadSavedGroupBlob(group)
@@ -636,9 +637,18 @@ function exportUI.loadTemplate(data)
                 variantData = buildVariantDataFromBlob(blob, group.variantData)
             }
 
-            if mapped.fileName and not existingFiles[mapped.fileName] then
-                table.insert(exportUI.groups, mapped)
-                existingFiles[mapped.fileName] = true
+            if mapped.fileName and not loadedFiles[mapped.fileName] then
+                loadedFiles[mapped.fileName] = true
+
+                local index = listedIndices[mapped.fileName]
+                if index then
+                    -- Not export settings: the listed entry follows project renames and content changes.
+                    mapped.name = exportUI.groups[index].name
+                    mapped.streamingCenter = exportUI.groups[index].streamingCenter
+                    exportUI.groups[index] = mapped
+                else
+                    table.insert(exportUI.groups, mapped)
+                end
             end
         end
     end
