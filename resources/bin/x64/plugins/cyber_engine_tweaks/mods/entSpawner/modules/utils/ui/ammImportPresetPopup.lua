@@ -143,7 +143,13 @@ function ammImportPresetPopup.draw(onImportSelected)
 
     ImGui.Dummy(0, 6 * style.viewSize)
 
-    local listHeight = 320 * style.viewSize
+    -- Footer below the list: 6 + 8 spacers, selection summary, button row, and the 4 item spacings between them
+    local footerHeight = ImGui.GetTextLineHeightWithSpacing()
+        + ImGui.GetFrameHeightWithSpacing()
+        + 2 * ImGui.GetStyle().ItemSpacing.y
+        + 14 * style.viewSize
+    local _, availableHeight = ImGui.GetContentRegionAvail()
+    local listHeight = math.max(1, availableHeight - footerHeight)
     if ImGui.BeginChild("##ammImportPresetSelectionList", 0, listHeight, true) then
         if #presets == 0 then
             style.mutedText("No valid AMM presets found in data/AMMImport.")
