@@ -350,7 +350,8 @@ function componentUI.install(entity)
         end
 
         style.pushStyleColor(modified, ImGuiCol.Text, style.regularColor)
-        local newValue, changed, finished = style.trackedDragFloat(
+        local dragFloat = opts.specialMin and style.trackedDragFloatSpecialMin or style.trackedDragFloat
+        local newValue, changed, finished = dragFloat(
             self.object,
             getWidgetID(componentID, path),
             value,

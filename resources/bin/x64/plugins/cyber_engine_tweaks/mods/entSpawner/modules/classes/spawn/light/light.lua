@@ -24,6 +24,10 @@ local AREA_SHAPE_CAPSULE = 1
 local SHADOW_SOFTNESS_MODE_DEFAULT = 2
 local DEFAULT_STATIC_LIGHT_COLOR = { 1, 0.99595707654953, 0.6502890586853 }
 
+-- Version 1 saved 0 instead of the engine default (-1) for the keys below.
+local RAY_TRACING_VERSION = 2
+local RAY_TRACING_ENGINE_DEFAULT_KEYS = { "rayTracingLightSourceRadius", "rayTracingContactShadowRange", "rtxdiShadowStartingDistance" }
+
 -- Light type -> icon / label, keyed by ELightType index. Built once and shared by every
 -- instance: the maps are only ever read, and the spawn list resolves icons without one.
 local LIGHT_TYPE_ICONS = {}
@@ -225,12 +229,12 @@ function light:new()
     -- disabled, so keeping `false` avoids silently changing already saved objects on re-export.
     o.allowDistantLight = false
     o.rayTracedShadowsPlatform = 0
-    o.rayTracingLightSourceRadius = 0
-    o.rayTracingContactShadowRange = 0
+    o.rayTracingLightSourceRadius = -1
+    o.rayTracingContactShadowRange = -1
     o.rayTracingIntensityScale = 1
     o.pathTracingLightUsage = 0
-    o.pathTracingOverrideScaleGI = false
-    o.rtxdiShadowStartingDistance = 0
+    o.pathTracingOverrideScaleGI = true
+    o.rtxdiShadowStartingDistance = -1
     o.iesProfile = ""
     o.iesProfileSearch = ""
     o.rayTracedShadowsPlatforms = utils.enumTable("rendRayTracedShadowsPlatform")
@@ -770,6 +774,14 @@ end
 function light:loadSpawnData(data, position, rotation)
     visualized.loadSpawnData(self, data, position, rotation)
 
+    if (data.rayTracingVersion or 1) < RAY_TRACING_VERSION then
+        for _, key in ipairs(RAY_TRACING_ENGINE_DEFAULT_KEYS) do
+            if self[key] == 0 then
+                self[key] = -1
+            end
+        end
+    end
+
     self.roughnessBias = math.min(math.max(math.floor(self.roughnessBias), -127), 127) -- Fix for incorrect clamping before
     self.scaleVolFog = math.floor(self.scaleVolFog)
     self.sceneSpecularScale = math.floor(self.sceneSpecularScale)
@@ -966,6 +978,7 @@ function light:save()
     data.pathTracingLightUsage = self.pathTracingLightUsage
     data.pathTracingOverrideScaleGI = self.pathTracingOverrideScaleGI
     data.rtxdiShadowStartingDistance = self.rtxdiShadowStartingDistance
+    data.rayTracingVersion = RAY_TRACING_VERSION
     data.iesProfile = self.iesProfile
     data.lightChannels = utils.deepcopy(self.lightChannels)
     data.radiusPreviewed = self.radiusPreviewed
@@ -1847,31 +1860,33 @@ function light:draw()
         style.mutedText("RT Light Source Radius")
         ImGui.SameLine()
         ImGui.SetCursorPosX(self.maxRayPathTracingPropertiesWidth)
-        self.rayTracingLightSourceRadius, _, finished = style.trackedDragFloat(
+        self.rayTracingLightSourceRadius, _, finished = style.trackedDragFloatSpecialMin(
             self.object,
             "##rayTracingLightSourceRadius",
             self.rayTracingLightSourceRadius,
             0.005,
-            0,
+            -1,
             9999,
             "%.3f",
             120
         )
+        style.tooltip("-1 uses the light's own source radius for area lights, the engine default for point and spot lights")
         self:updateFull(finished)
 
         style.mutedText("RT Contact Shadow Range")
         ImGui.SameLine()
         ImGui.SetCursorPosX(self.maxRayPathTracingPropertiesWidth)
-        self.rayTracingContactShadowRange, _, finished = style.trackedDragFloat(
+        self.rayTracingContactShadowRange, _, finished = style.trackedDragFloatSpecialMin(
             self.object,
             "##rayTracingContactShadowRange",
             self.rayTracingContactShadowRange,
             0.05,
-            0,
+            -1,
             9999,
             "%.2f",
             120
         )
+        style.tooltip("-1 uses the engine default")
         self:updateFull(finished)
 
         style.mutedText("RT Intensity Scale")
@@ -1910,16 +1925,17 @@ function light:draw()
         style.mutedText("RTXDI Shadow Start Distance")
         ImGui.SameLine()
         ImGui.SetCursorPosX(self.maxRayPathTracingPropertiesWidth)
-        self.rtxdiShadowStartingDistance, _, finished = style.trackedDragFloat(
+        self.rtxdiShadowStartingDistance, _, finished = style.trackedDragFloatSpecialMin(
             self.object,
             "##rtxdiShadowStartingDistance",
             self.rtxdiShadowStartingDistance,
             0.05,
-            0,
+            -1,
             9999,
             "%.2f",
             120
         )
+        style.tooltip("-1 is the engine default")
         self:updateFull(finished)
 
         ImGui.TreePop()

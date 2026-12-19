@@ -1021,18 +1021,24 @@ function lightComponentUI.install(entity)
             self:drawComponentFloatRow(componentID, component, componentChanges, { "rayTracingLightSourceRadius" }, "RT Light Source Radius", {
                 max = max,
                 step = 0.005,
-                min = 0,
+                min = -1,
+                specialMin = true,
                 maxValue = 9999,
                 format = "%.3f",
-                width = 120
+                width = 120,
+                default = -1,
+                tooltip = "-1 uses the light's own source radius for area lights, the engine default for point and spot lights"
             }, propertySearch)
             self:drawComponentFloatRow(componentID, component, componentChanges, { "rayTracingContactShadowRange" }, "RT Contact Shadow Range", {
                 max = max,
                 step = 0.05,
-                min = 0,
+                min = -1,
+                specialMin = true,
                 maxValue = 9999,
                 format = "%.2f",
-                width = 120
+                width = 120,
+                default = -1,
+                tooltip = "-1 uses the engine default"
             }, propertySearch)
             self:drawComponentFloatRow(componentID, component, componentChanges, { "rayTracingIntensityScale" }, "RT Intensity Scale", {
                 max = max,
@@ -1052,10 +1058,13 @@ function lightComponentUI.install(entity)
             self:drawComponentFloatRow(componentID, component, componentChanges, { "rtxdiShadowStartingDistance" }, "RTXDI Shadow Start Distance", {
                 max = max,
                 step = 0.05,
-                min = 0,
+                min = -1,
+                specialMin = true,
                 maxValue = 9999,
                 format = "%.2f",
-                width = 120
+                width = 120,
+                default = -1,
+                tooltip = "-1 is the engine default"
             }, propertySearch)
 
             ImGui.TreePop()

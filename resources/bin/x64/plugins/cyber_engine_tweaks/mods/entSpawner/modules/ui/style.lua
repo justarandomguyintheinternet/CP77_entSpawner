@@ -1581,6 +1581,28 @@ function style.trackedDragFloat(element, text, value, step, min, max, format, wi
     return newValue, changed, finished
 end
 
+---Draw a float drag field whose negative `min` is a special value: anything between `min` and 0 is skipped.
+---@param element table Element used for undo history tracking.
+---@param text string Widget label / ID.
+---@param value number Current value.
+---@param step number Drag increment.
+---@param min number Negative special value.
+---@param max number Maximum allowed value.
+---@param format string ImGui numeric format string.
+---@param width number? Field width in unscaled style units (default `80`).
+---@return number newValue
+---@return boolean changed
+---@return boolean finished True when item was deactivated after edit.
+function style.trackedDragFloatSpecialMin(element, text, value, step, min, max, format, width)
+    local newValue, changed, finished = style.trackedDragFloat(element, text, value, step, min, max, format, width)
+
+    if changed and newValue < 0 then
+        newValue = newValue > value and 0 or min
+    end
+
+    return newValue, changed, finished
+end
+
 ---Draw an integer drag field with history tracking and clamp bounds.
 ---@param element table Element used for undo history tracking.
 ---@param text string Widget label / ID.
