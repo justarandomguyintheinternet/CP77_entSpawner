@@ -132,7 +132,8 @@ end
 
 local function extractPropData(prop)
     local location = loadstring("return " .. prop.pos, "")()
-    local scale = loadstring("return " .. prop.scale, "")()
+    -- Presets store an unset scale either as "nil" or by omitting the field
+    local scale = loadstring("return " .. (prop.scale or "nil"), "")()
     local pos = Vector4.new(location.x, location.y, location.z, 0)
     local rot = EulerAngles.new(location.roll, location.pitch, location.yaw)
     if scale == nil then
@@ -491,10 +492,12 @@ function amm.importSinglePreset(data, spawnedUI, options)
         if not parsed or type(propData) ~= "table" then
             hadErrors = true
             local failedName = tostring(prop and prop.name or "unknown")
-            logger:warn("[AMMImport] Failed parsing prop \"" .. failedName .. "\" in \"" .. fileName .. "\".")
+            logger:warn("[AMMImport] Failed parsing prop \"" .. failedName .. "\" in \"" .. fileName .. "\": " .. tostring(propData))
             recordImportIssue(report, "prop_parse_failed", {
                 fileName = fileName,
-                propName = failedName
+                propName = failedName,
+                path = tostring(prop and prop.template_path),
+                detail = tostring(propData)
             })
             completeOne("failed")
             return
