@@ -529,6 +529,8 @@ end
 
 function spawnedUI.bumpWireframeEpoch()
     spawnedUI.wireframeEpoch = (spawnedUI.wireframeEpoch or 0) + 1
+    -- No element has this group as parent, so moving one does not invalidate its centre.
+    spawnedUI.multiSelectGroup:invalidateAutoCenterCache(false)
 end
 
 ---@return boolean rebuilt
@@ -712,6 +714,26 @@ function spawnedUI.getRoots(elements)
     end)
 
     return roots
+end
+
+---Returns the group standing for the current multi-selection, empty unless several elements are selected.
+---@return positionableGroup
+function spawnedUI.getMultiSelectGroup()
+    spawnedUI.ensureCache()
+
+    local group = spawnedUI.multiSelectGroup
+    if spawnedUI.multiSelectEpoch == spawnedUI.cacheEpoch then return group end
+
+    spawnedUI.multiSelectEpoch = spawnedUI.cacheEpoch
+    group.childs = {}
+    if #spawnedUI.selectedPaths > 1 then
+        for _, entry in ipairs(spawnedUI.getRoots(spawnedUI.selectedPaths)) do
+            table.insert(group.childs, entry.ref)
+        end
+    end
+    group:invalidateAutoCenterCache(false)
+
+    return group
 end
 
 ---Returns the total number of elements which should be rendered in the hierarchy
@@ -1223,7 +1245,7 @@ function spawnedUI.registerHotkeys()
         local isMulti = #spawnedUI.selectedPaths > 1
 
         if isMulti then
-            spawnedUI.multiSelectGroup:dropToSurface(true, Vector4.new(0, 0, -1, 0))
+            spawnedUI.getMultiSelectGroup():dropToSurface(true, Vector4.new(0, 0, -1, 0))
         else
             spawnedUI.selectedPaths[1].ref:dropToSurface(false, Vector4.new(0, 0, -1, 0))
         end
@@ -1991,7 +2013,7 @@ function spawnedUI.drawContextMenu(element, path)
         if utils.isA(element, "spawnableElement") then
             if ImGui.MenuItem(style.resolveActionLabelNoIconOnly(IconGlyphs.Download, "Drop to floor"), "CTRL-E") then
                 if isMulti then
-                    spawnedUI.multiSelectGroup:dropToSurface(true, Vector4.new(0, 0, -1, 0))
+                    spawnedUI.getMultiSelectGroup():dropToSurface(true, Vector4.new(0, 0, -1, 0))
                 else
                     element:dropToSurface(false, Vector4.new(0, 0, -1, 0))
                 end
@@ -4506,7 +4528,6 @@ function spawnedUI.drawProperties()
     style.beginCard("##properties", { height = wy, flags = ImGuiWindowFlags.HorizontalScrollbar })
 
     local nSelected = #spawnedUI.selectedPaths
-    spawnedUI.multiSelectGroup.childs = {}
 
     if nSelected == 0 then
         style.mutedText("Nothing selected.")
@@ -4515,10 +4536,7 @@ function spawnedUI.drawProperties()
     else
         style.mutedText("Selection (" .. nSelected .. " elements)")
         style.spacedSeparator()
-        for _, entry in pairs(spawnedUI.getRoots(spawnedUI.selectedPaths)) do
-            table.insert(spawnedUI.multiSelectGroup.childs, entry.ref)
-        end
-        spawnedUI.multiSelectGroup:drawProperties()
+        spawnedUI.getMultiSelectGroup():drawProperties()
     end
 
     style.endCard()

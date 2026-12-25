@@ -10,6 +10,15 @@ local brushTool = require("modules/utils/editor/brush")
 local elevatorDoors = require("modules/utils/data/elevatorDoors")
 local soundSystemData = require("modules/utils/data/soundSystem")
 local gameUtils = require("modules/utils/game/gameUtils")
+local Cron = require("modules/utils/vendor/Cron")
+
+-- Squared distance from which a teleport shows a loading screen: game default (64 m), and never.
+local LOADING_SCREEN_DISTANCE_DEFAULT = 4096
+local LOADING_SCREEN_DISTANCE_OFF = 2147483648
+-- Wait after leaving, in seconds then in frames so that one long frame cannot use it all up.
+local LOADING_SCREEN_RESTORE_DELAY = 1
+local LOADING_SCREEN_RESTORE_FRAMES = 30
+local loadingScreenTimer = nil
 
 ---@class editor
 ---@field active boolean
@@ -408,8 +417,9 @@ function editor.cancleEditingTransform()
     local element = editor.getSelected()
     if not element or editor.currentAxis == "none" then return end
     editor.currentAxis = "none"
-    element:setPosition(editor.originalPosition)
+    -- Rotation first: rotating a group moves its centre.
     element:setRotation(editor.originalRotation)
+    element:setPosition(editor.originalPosition)
     element:setScale(editor.originalScale, true)
     if element.spawnable and element.spawnable.onEditorMoveCancel then
         element.spawnable:onEditorMoveCancel()
@@ -675,7 +685,7 @@ function editor.getSelected()
             return focused or ref
         end
     else
-        return editor.spawnedUI.multiSelectGroup
+        return editor.spawnedUI.getMultiSelectGroup()
     end
 end
 
@@ -696,7 +706,7 @@ function editor.centerCamera()
 
     local distance
     if #editor.spawnedUI.selectedPaths > 1 then
-        pos = Vector4.new(spawnedUI.multiSelectGroup:getPosition())
+        pos = Vector4.new(editor.spawnedUI.getMultiSelectGroup():getPosition())
         distance = editor.camera.distance
     elseif utils.isA(singleTarget, "spawnableElement") then -- Single spawnableElement
         local size = singleTarget.spawnable:getSize()
@@ -969,8 +979,8 @@ function editor.updateCurrentAxis()
         local element = editor.getSelected()
         if not element then return end
 
-        element:setPosition(editor.originalPosition)
         element:setRotation(editor.originalRotation)
+        element:setPosition(editor.originalPosition)
         if editor.scale then
             element:setScale(editor.originalScale, false) -- Avoid updating unless necessary, to fix flickering with e.g. colliders
         end
@@ -1018,16 +1028,17 @@ function editor.recordChange()
     local newRotation = EulerAngles.new(element:getRotation())
     local newScale = Vector4.new(element:getScale())
 
-    element:setPosition(editor.originalPosition)
+    -- Rotation first: rotating a group moves its centre.
     element:setRotation(editor.originalRotation)
+    element:setPosition(editor.originalPosition)
     element:setScale(editor.originalScale, false)
     if utils.isA(element, "spawnableElement") or utils.isA(element, "componentTransform") then
         history.addAction(history.getElementChange(element))
     else
         history.addAction(history.getMultiSelectChange(element.childs))
     end
-    element:setPosition(newPosition)
     element:setRotation(newRotation)
+    element:setPosition(newPosition)
     element:setScale(newScale, true)
     element:onEdited()
 
@@ -1700,11 +1711,9 @@ local function getOverlayTargets()
     end
 
     if #selectedGroupRoots > 1 then
-        local multi = editor.spawnedUI.multiSelectGroup
-        multi.childs = {}
+        local multi = editor.spawnedUI.getMultiSelectGroup()
         local signatureParts = {}
         for _, group in ipairs(selectedGroupRoots) do
-            table.insert(multi.childs, group)
             table.insert(signatureParts, tostring(group.id))
         end
 
@@ -2398,6 +2407,28 @@ function editor.suspend(state)
     end
 end
 
+---@param distanceSquared number
+local function setLoadingScreenDistance(distanceSquared)
+    if not GameOptions or not GameOptions.SetFloat then return end
+    GameOptions.SetFloat("World", "StreamingTeleportMagSq", distanceSquared)
+end
+
+---Turns teleport loading screens back on now if leaving editor mode still has that pending.
+function editor.flushLoadingScreenRestore()
+    if not loadingScreenTimer then return end
+
+    Cron.Halt(loadingScreenTimer)
+    loadingScreenTimer = nil
+    setLoadingScreenDistance(LOADING_SCREEN_DISTANCE_DEFAULT)
+end
+
+---Turns teleport loading screens back on once the teleport back to the player position is over.
+local function scheduleLoadingScreenRestore()
+    loadingScreenTimer = Cron.After(LOADING_SCREEN_RESTORE_DELAY, function ()
+        loadingScreenTimer = Cron.AfterTicks(LOADING_SCREEN_RESTORE_FRAMES, editor.flushLoadingScreenRestore)
+    end)
+end
+
 ---Toggles editor mode and applies related side effects (camera, freefly, player modifiers).
 ---@param state boolean? Desired editor active state.
 function editor.toggle(state)
@@ -2426,8 +2457,13 @@ function editor.toggle(state)
         ws.SetTaskbarVisible("entSpawner", not editorEnabled)
     end
 
-    if editorEnabled ~= wasEditorEnabled and GameOptions and GameOptions.SetFloat then
-        GameOptions.SetFloat("World", "StreamingTeleportMagSq", editorEnabled and 2147483648.00 or 4096.000000)
+    if editorEnabled ~= wasEditorEnabled then
+        editor.flushLoadingScreenRestore()
+        if editorEnabled then
+            setLoadingScreenDistance(LOADING_SCREEN_DISTANCE_OFF)
+        else
+            scheduleLoadingScreenRestore()
+        end
     end
 
     if not editorEnabled then

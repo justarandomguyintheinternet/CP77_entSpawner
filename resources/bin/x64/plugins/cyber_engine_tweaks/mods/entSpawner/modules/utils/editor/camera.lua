@@ -16,7 +16,6 @@ local input = require("modules/utils/core/input")
 ---@field components string[] Player visual component names temporarily hidden while active.
 ---@field playerTransform cameraTransform? Player world transform snapshot captured when entering editor mode.
 ---@field cameraTransform cameraTransform? Current free camera world transform.
----@field preTransitionCameraDistance number Cached distance restored after exit transition.
 ---@field transitionTween table? Active tween object used when transitioning between camera anchors.
 ---@field suspendState boolean Reserved suspension flag.
 local camera = {
@@ -27,7 +26,6 @@ local camera = {
     components = {},
     playerTransform = nil,
     cameraTransform = nil,
-    preTransitionCameraDistance = 0,
     transitionTween = nil,
     suspendState = false
 }
@@ -39,6 +37,9 @@ local WHEEL_ZOOM_STEP_RATIO = 0.1
 local WHEEL_ZOOM_MIN_STEP = 0.05
 --- The shipped `cameraZoomSpeed`, used to normalise the setting into a plain multiplier.
 local DEFAULT_ZOOM_SPEED = 2.75
+
+--- Seconds per mouse-drag step. A drag delta already covers the whole frame, so it is not scaled by `deltaTime`.
+local DRAG_STEP = 1 / 60
 
 ---Fallback boom distance, used when the current one is found to be unusable.
 local FALLBACK_DISTANCE = 3
@@ -73,10 +74,30 @@ local function applyZoom(delta)
     applyBoom()
 end
 
+---Hands the camera back to the player at the position stored when editor mode was entered.
+local function restorePlayer()
+    local player = GetPlayer()
+    local fppCamera = player:GetFPPCameraComponent()
+
+    fppCamera:SetLocalPosition(Vector4.new(0, 0, 0, 0))
+    gameUtils.setSceneTier(1)
+
+    for _, name in pairs(camera.components) do
+        local component = player:FindComponentByName(name)
+        if component then
+            component:Toggle(true)
+        end
+    end
+    camera.components = {}
+
+    Game.GetTeleportationFacility():Teleport(player, camera.playerTransform.position, camera.playerTransform.rotation)
+    fppCamera.pitchMax = camera.playerTransform.rotation.pitch
+    fppCamera.pitchMin = camera.playerTransform.rotation.pitch
+end
+
 ---Enables or disables editor camera mode.
 ---When enabled, this hides the player mesh, switches scene tier, and starts free camera control.
----When disabled, this restores player components and teleports back to the stored player transform
----(or tween-transitions first when very far away).
+---When disabled, this restores player components and teleports back to the stored player transform.
 ---@param state boolean Target active state (`true` to enable, `false` to disable).
 function camera.toggle(state)
     if not Game.GetPlayer() then return end
@@ -93,17 +114,6 @@ function camera.toggle(state)
     -- The wheel probe is only drawn while the camera is live, so the offset it was left on says
     -- nothing about the wheel now. Start the next poll from a fresh baseline.
     input.resetMouseWheel()
-
-    if camera.active and camera.transitionTween then
-        -- Re-entering editor mode while the exit transition is still flying home. That tween is
-        -- winding the boom down to zero and, because its completion branch only restores the
-        -- distance when the camera is inactive, letting it finish would strand the camera at the
-        -- player with no way back out. Drop it and take the distance it was saved with.
-        camera.transitionTween = nil
-        if camera.preTransitionCameraDistance > 0 then
-            camera.distance = camera.preTransitionCameraDistance
-        end
-    end
 
     if camera.active then
         if Vector4.Distance(GetPlayer():GetWorldPosition(), camera.cameraTransform.position) > 50 then
@@ -129,29 +139,8 @@ function camera.toggle(state)
         camera.update()
     else
         camera.cameraTransform.position = GetPlayer():GetWorldPosition()
-
-        local distance = Vector4.Distance(GetPlayer():GetWorldPosition(), camera.playerTransform.position)
-        if distance > 50 then
-            camera.transition(camera.cameraTransform.position, camera.playerTransform.position, camera.cameraTransform.rotation, camera.playerTransform.rotation, 0, distance / 50)
-            camera.preTransitionCameraDistance = camera.distance
-        else
-            GetPlayer():GetFPPCameraComponent():SetLocalPosition(Vector4.new(0.0, 0, 0, 0))
-            gameUtils.setSceneTier(1)
-
-            for _, component in pairs(camera.components) do
-                local instance = GetPlayer():FindComponentByName(component)
-                if instance then
-                    instance:Toggle(true)
-                end
-            end
-
-            camera.components = {}
-            camera.transitionTween = nil
-
-            Game.GetTeleportationFacility():Teleport(GetPlayer(), camera.playerTransform.position, camera.playerTransform.rotation)
-            GetPlayer():GetFPPCameraComponent().pitchMax = camera.playerTransform.rotation.pitch
-            GetPlayer():GetFPPCameraComponent().pitchMin = camera.playerTransform.rotation.pitch
-        end
+        camera.transitionTween = nil
+        restorePlayer()
     end
 
     GetPlayer():DisableCameraBobbing(camera.active)
@@ -161,36 +150,22 @@ end
 ---Handles transition tween updates, free-camera mouse controls, player teleport syncing, and scene tier.
 ---`camera.deltaTime` must be kept current by the runtime update loop.
 function camera.update()
-    if not GetPlayer() then return end
+    if not GetPlayer() or not camera.active then return end
 
     if camera.transitionTween then
         local done = camera.transitionTween:update(camera.deltaTime)
+        local subject = camera.transitionTween.subject
+        camera.cameraTransform.position = Vector4.new(subject.x, subject.y, subject.z, 0)
+        camera.distance = subject.distance
 
-        if done then
-            camera.transitionTween = nil
-
-            if not camera.active then
-                for _, component in pairs(camera.components) do
-                    GetPlayer():FindComponentByName(component):Toggle(true)
-                end
-                gameUtils.setSceneTier(1)
-
-                GetPlayer():GetFPPCameraComponent().pitchMax = camera.playerTransform.rotation.pitch
-                GetPlayer():GetFPPCameraComponent().pitchMin = camera.playerTransform.rotation.pitch
-
-                camera.distance = camera.preTransitionCameraDistance
-            end
-        else
-            camera.cameraTransform.position = Vector4.new(camera.transitionTween.subject.x, camera.transitionTween.subject.y, camera.transitionTween.subject.z, 0)
-            camera.distance = camera.transitionTween.subject.distance
-
+        if not done then
             GetPlayer():GetFPPCameraComponent():SetLocalPosition(Vector4.new(0, - camera.distance, 0, 0))
-            Game.GetTeleportationFacility():Teleport(GetPlayer(), camera.cameraTransform.position, EulerAngles.new(0, 0, camera.transitionTween.subject.yaw))
+            Game.GetTeleportationFacility():Teleport(GetPlayer(), camera.cameraTransform.position, EulerAngles.new(0, 0, subject.yaw))
             return
         end
-    end
 
-    if not camera.active then return end
+        camera.transitionTween = nil
+    end
 
     if ImGui.IsMouseDragging(ImGuiMouseButton.Middle, 0) then
         local x, y = ImGui.GetMouseDragDelta(ImGuiMouseButton.Middle, 0)
@@ -199,13 +174,13 @@ function camera.update()
         local distanceMultiplier = math.max(1, (camera.distance / 10))
 
         if ImGui.IsKeyDown(ImGuiKey.LeftShift) then
-            camera.cameraTransform.position = utils.addVector(camera.cameraTransform.position, utils.multVector(camera.cameraTransform.rotation:GetUp(), (y / (1 / settings.cameraMovementSpeed * 4)) * camera.deltaTime  * distanceMultiplier))
-            camera.cameraTransform.position = utils.subVector(camera.cameraTransform.position, utils.multVector(camera.cameraTransform.rotation:GetRight(), (x / (1 / settings.cameraMovementSpeed * 4)) * camera.deltaTime  * distanceMultiplier))
+            camera.cameraTransform.position = utils.addVector(camera.cameraTransform.position, utils.multVector(camera.cameraTransform.rotation:GetUp(), (y / (1 / settings.cameraMovementSpeed * 4)) * DRAG_STEP * distanceMultiplier))
+            camera.cameraTransform.position = utils.subVector(camera.cameraTransform.position, utils.multVector(camera.cameraTransform.rotation:GetRight(), (x / (1 / settings.cameraMovementSpeed * 4)) * DRAG_STEP * distanceMultiplier))
         elseif ImGui.IsKeyDown(ImGuiKey.LeftCtrl) then
-            applyZoom((y / (1 / settings.cameraZoomSpeed * 2.75)) * camera.deltaTime * distanceMultiplier)
+            applyZoom((y / (1 / settings.cameraZoomSpeed * 2.75)) * DRAG_STEP * distanceMultiplier)
         else
-            camera.cameraTransform.rotation.yaw = camera.cameraTransform.rotation.yaw - (x / (1 / settings.cameraRotateSpeed * 0.4)) * camera.deltaTime
-            camera.cameraTransform.rotation.pitch = camera.cameraTransform.rotation.pitch - (y / (1 / settings.cameraRotateSpeed * 0.4)) * camera.deltaTime
+            camera.cameraTransform.rotation.yaw = camera.cameraTransform.rotation.yaw - (x / (1 / settings.cameraRotateSpeed * 0.4)) * DRAG_STEP
+            camera.cameraTransform.rotation.pitch = camera.cameraTransform.rotation.pitch - (y / (1 / settings.cameraRotateSpeed * 0.4)) * DRAG_STEP
             GetPlayer():GetFPPCameraComponent().pitchMax = camera.cameraTransform.rotation.pitch
             GetPlayer():GetFPPCameraComponent().pitchMin = camera.cameraTransform.rotation.pitch
         end

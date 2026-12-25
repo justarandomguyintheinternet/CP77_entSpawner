@@ -164,6 +164,7 @@ function spawner:new()
 
         self.GameUI.OnSessionEnd(function()
             self.runtimeData.inGame = false
+            self.editor.flushLoadingScreenRestore()
             setRootVisible(false)
             preview.elements = {}
             previewSyncManager.reset()
@@ -206,6 +207,7 @@ function spawner:new()
         -- are still waiting. Finish them here rather than dropping work the user asked to save.
         persistenceManager.flushPendingManualSaves()
         bendedPool.setInstantDissolve(false)
+        self.editor.flushLoadingScreenRestore()
 
         if settings.despawnOnReload then
             self.baseUI.spawnedUI.root:remove()

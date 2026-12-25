@@ -274,7 +274,7 @@ function intersection.getBoxIntersection(rayOrigin, ray, boxOrigin, boxRotation,
             if tMin > tMax then
                 return { hit = false, position = Vector4.new(0, 0, 0, 0), distance = 0, normal = Vector4.new(0, 0, 0, 0) }
             end
-        elseif -e + box.min[axisName] > 0 or -e + box.max[axisName] < 0 then  -- TODO: Fix eddgecase of ray being parallel to box axis, not working if bbox is offcenter (E.g. 0,0,0;1,1,1)
+        elseif e + box.min[axisName] > 0 or e + box.max[axisName] < 0 then -- Ray parallel to this axis' faces and outside of them
             return { hit = false, position = Vector4.new(0, 0, 0, 0), distance = 0, normal = Vector4.new(0, 0, 0, 0) }
         end
     end
@@ -286,7 +286,7 @@ function intersection.getBoxIntersection(rayOrigin, ray, boxOrigin, boxRotation,
     return { hit = true, position = position, normal = normal, distance = tMin }
 end
 
----Performs ray-vs-sphere intersection and returns the nearest forward hit.
+---Performs ray-vs-sphere intersection and returns the nearest forward hit, the exit point when the origin is inside.
 ---@param rayOrigin Vector4 Ray origin in world space.
 ---@param ray Vector4 Ray direction vector.
 ---@param sphereOrigin Vector4 Sphere center in world space.
@@ -303,7 +303,11 @@ function intersection.getSphereIntersection(rayOrigin, ray, sphereOrigin, sphere
     if discriminant < 0 then
         return { hit = false, position = Vector4.new(0, 0, 0, 0), distance = 0, normal = Vector4.new(0, 0, 0, 0) }
     else
-        local t = - (-b - math.sqrt(discriminant)) / (2 * a)
+        local root = math.sqrt(discriminant)
+        local t = (b - root) / (2 * a)
+        if t < 0 then
+            t = (b + root) / (2 * a)
+        end
 
         if t < 0 then
             return { hit = false, position = Vector4.new(0, 0, 0, 0), distance = 0, normal = Vector4.new(0, 0, 0, 0) }

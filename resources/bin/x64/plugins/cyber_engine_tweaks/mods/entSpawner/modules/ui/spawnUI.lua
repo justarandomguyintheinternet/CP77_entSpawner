@@ -3301,8 +3301,9 @@ function spawnUI.getSpawnNewPosition()
             rot = spawnUI.spawnedUI.selectedPaths[1].ref:getRotation()
             facesCamera = false
         elseif #spawnUI.spawnedUI.selectedPaths > 1 then
-            pos = spawnUI.spawnedUI.multiSelectGroup:getPosition()
-            rot = spawnUI.spawnedUI.multiSelectGroup:getDirection("forward"):ToRotation()
+            local selection = spawnUI.spawnedUI.getMultiSelectGroup()
+            pos = selection:getPosition()
+            rot = selection:getDirection("forward"):ToRotation()
             facesCamera = false
         end
     end
