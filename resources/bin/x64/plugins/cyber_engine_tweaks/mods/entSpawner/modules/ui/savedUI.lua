@@ -32,6 +32,23 @@ local SORT_MODE_LAST_LOADED = 2
 ---Seconds the tab may go without re-listing `data/objects/`. See `syncSavedFileCaches`.
 local FILE_SCAN_INTERVAL = 1.0
 
+---Time per frame spent decoding project files while some are still waiting to be loaded.
+local LOAD_BUDGET_MS = 10
+
+---Project files waiting to be decoded, see `savedUI.updateLoading`.
+---@class savedLoadQueue
+---@field files string[] File names, in loading order.
+---@field queued table<string, boolean> Names in `files` that are not done yet.
+---@field next integer Index in `files` of the one being loaded.
+---@field reader jsonReader? Decoder of that file, once it has been opened.
+
+---@return savedLoadQueue
+local function createLoadQueue()
+    return { files = {}, queued = {}, next = 1, reader = nil }
+end
+
+local loadQueue = createLoadQueue()
+
 savedUI = {
     filter = "",
     files = {},
@@ -556,15 +573,104 @@ local function validateSavedEntry(fileName, data)
     return false
 end
 
+---Converts a group saved before spawnables existed, keeping the original in `data/oldFormat/`.
+---Done as each entry is read, so the whole folder is not decoded an extra time just to look for old files.
 ---@param fileName string
-local function loadSavedEntry(fileName)
-    local data = config.loadFile("data/objects/" .. fileName)
+---@param data table Converted in place.
+local function upgradeOldFormat(fileName, data)
+    if data.type ~= "group" or data.isUsingSpawnables or type(data.childs) ~= "table" then return end
+
+    config.saveFile("data/oldFormat/" .. fileName, data)
+
+    savedUI.convertGroup(data)
+    data.isUsingSpawnables = true
+    config.saveFile("data/objects/" .. fileName, data)
+    logger:warn("Converted \"" .. fileName .. "\" to the new file format.")
+end
+
+---Puts the content just read from a project file in the entry cache.
+---@param fileName string
+---@param data table
+local function storeLoadedEntry(fileName, data)
+    upgradeOldFormat(fileName, data)
 
     if validateSavedEntry(fileName, data) then
         savedUI.files[fileName] = data
     else
         savedUI.files[fileName] = nil
     end
+end
+
+---Whether project files are still waiting to be loaded, so the entry cache is not complete yet.
+---@return boolean
+function savedUI.isLoading()
+    return loadQueue.next <= #loadQueue.files
+end
+
+---Loads the queued project files, a slice per call, so a large folder does not freeze the game.
+---
+---Called from `onUpdate`, whichever tab is open. An entry that got cached in the meantime, because
+---the project was saved or something needed it at once, is newer than what is queued and is kept.
+---@param deadline number? `os.clock` value at which to pause. Defaults to this frame's budget.
+function savedUI.updateLoading(deadline)
+    if not savedUI.isLoading() then return end
+
+    deadline = deadline or pipelineCommon.frameDeadline(LOAD_BUDGET_MS)
+
+    while savedUI.isLoading() do
+        local fileName = loadQueue.files[loadQueue.next]
+        local cached = savedUI.files[fileName] ~= nil or savedUI.invalidFiles[fileName] ~= nil
+        local data = {}
+
+        if not cached then
+            loadQueue.reader = loadQueue.reader or config.beginLoad("data/objects/" .. fileName)
+
+            if loadQueue.reader then
+                local status, err = loadQueue.reader:step(deadline)
+                if status == "running" then return end
+
+                if status == "failed" then
+                    logger:warn(string.format("[SavedUI] Could not read \"%s\": %s", fileName, tostring(err)))
+                elseif type(loadQueue.reader.result) == "table" then
+                    data = loadQueue.reader.result
+                end
+            end
+        end
+
+        loadQueue.reader = nil
+        loadQueue.queued[fileName] = nil
+        loadQueue.next = loadQueue.next + 1
+
+        if not cached then
+            local ok, err = pcall(storeLoadedEntry, fileName, data)
+            if not ok then
+                savedUI.invalidFiles[fileName] = true
+                logger:error(string.format("[SavedUI] Failed to load \"%s\": %s", fileName, tostring(err)))
+            end
+        end
+
+        if os.clock() >= deadline then break end
+    end
+
+    if not savedUI.isLoading() then
+        loadQueue = createLoadQueue()
+    end
+end
+
+---Draws the progress of the project files being loaded, nothing once they all are.
+function savedUI.drawLoadingProgress()
+    if not savedUI.isLoading() then return end
+
+    local total = #loadQueue.files
+    local done = loadQueue.next - 1
+    local current = loadQueue.reader and loadQueue.reader:getProgress() or 0
+
+    pipelineCommon.drawCancelableProgress({
+        style = style,
+        phaseText = "Loading projects",
+        progress = (done + current) / total,
+        counterText = string.format("%d/%d", done, total)
+    })
 end
 
 ---@param fileName string
@@ -596,7 +702,7 @@ function savedUI.refreshEntry(fileName, data)
         return false
     end
 
-    loadSavedEntry(fileName)
+    storeLoadedEntry(fileName, config.loadFile(fullPath))
     return savedUI.files[fileName] ~= nil
 end
 
@@ -616,6 +722,13 @@ function savedUI.refreshEntryShallow(fileName, summary)
     end
 
     local entry = savedUI.files[fileName]
+    if not entry and loadQueue.queued[fileName] then
+        -- About to be loaded anyway. If that already started, it is reading the previous content.
+        if loadQueue.files[loadQueue.next] == fileName then
+            loadQueue.reader = nil
+        end
+        return true
+    end
     if not entry then
         -- Not cached yet (or previously invalid): fall back to a normal read so the tab still updates.
         return savedUI.refreshEntry(fileName, nil)
@@ -652,6 +765,11 @@ function savedUI.getEntryData(fileName)
         return nil
     end
 
+    if loadQueue.queued[fileName] and not savedUI.files[fileName] then
+        -- Needed now, so it does not wait for its turn.
+        storeLoadedEntry(fileName, config.loadFile("data/objects/" .. fileName))
+    end
+
     if savedUI.stalePayloads[fileName] then
         savedUI.stalePayloads[fileName] = nil
 
@@ -673,7 +791,7 @@ function savedUI.getEntryData(fileName)
 
             entry.newName = editedName or entry.name
         else
-            loadSavedEntry(fileName)
+            storeLoadedEntry(fileName, fresh)
         end
     end
 
@@ -871,7 +989,7 @@ function savedUI.invalidateFileScan()
 end
 
 ---Reconciles the entry cache with what is actually in `data/objects/`, at most once per
----`FILE_SCAN_INTERVAL`.
+---`FILE_SCAN_INTERVAL`. Files it does not have yet are queued, `savedUI.updateLoading` loads them.
 ---
 ---Throttled because the listing is nowhere near as cheap as it looks: CET's `dir()` canonicalizes
 ---every entry against the folder, which costs two file-handle opens plus a status walk per file, and
@@ -895,8 +1013,10 @@ local function syncSavedFileCaches()
         if #file.name > 5 and file.name:sub(-5) == ".json" then
             existing[file.name] = true
 
-            if not savedUI.files[file.name] and savedUI.invalidFiles[file.name] == nil then
-                loadSavedEntry(file.name)
+            if not savedUI.files[file.name] and savedUI.invalidFiles[file.name] == nil
+                and not loadQueue.queued[file.name] then
+                table.insert(loadQueue.files, file.name)
+                loadQueue.queued[file.name] = true
             end
         end
     end
@@ -1298,23 +1418,6 @@ function savedUI.convertGroup(group)
     return group
 end
 
-function savedUI.backwardComp()
-    for _, file in pairs(dir("data/objects")) do
-        if #file.name > 5 and file.name:sub(-5) == ".json" then
-            local data = config.loadFile("data/objects/" .. file.name)
-
-            if data.type == "group" and not data.isUsingSpawnables then
-                config.saveFile("data/oldFormat/" .. file.name, data)
-
-                data = savedUI.convertGroup(data)
-                data.isUsingSpawnables = true
-                config.saveFile("data/objects/" .. file.name, data)
-                logger:warn("Converted \"" .. file.name .. "\" to the new file format.")
-            end
-        end
-    end
-end
-
 ---@param selectedPresetFiles table?
 ---@return boolean
 function savedUI.importAMMPresets(selectedPresetFiles)
@@ -1652,6 +1755,13 @@ local function drawProjectSectionActions(section, spawner, projectMap, buttonTex
         or savedUI.isProjectSpawnActive()
     local blockedTooltip = "Loading is disabled while another pipeline operation is active"
 
+    -- Every action below is about the whole project, whose groups may not all be listed yet.
+    local listIncomplete = savedUI.isLoading()
+    if listIncomplete then
+        loadBlocked = true
+        blockedTooltip = "Available once all projects are loaded"
+    end
+
     ImGui.BeginDisabled(loadBlocked)
     if ImGui.Button(spawnIcon .. "##savedProjectSpawnButton" .. section.key) then
         actionButtonClicked = true
@@ -1672,6 +1782,7 @@ local function drawProjectSectionActions(section, spawner, projectMap, buttonTex
         ImGuiHoveredFlags.AllowWhenDisabled)
     ImGui.EndDisabled()
 
+    ImGui.BeginDisabled(listIncomplete)
     ImGui.SameLine()
     ImGui.SetNextItemAllowOverlap()
     if ImGui.Button(exportIcon .. "##savedProjectExportButton" .. section.key) then
@@ -1685,7 +1796,8 @@ local function drawProjectSectionActions(section, spawner, projectMap, buttonTex
 
         spawner.baseUI.selectTab("export")
     end
-    style.tooltip("Add all project groups to the export list")
+    style.tooltip(listIncomplete and blockedTooltip or "Add all project groups to the export list",
+        ImGuiHoveredFlags.AllowWhenDisabled)
 
     ImGui.SameLine()
     ImGui.SetNextItemAllowOverlap()
@@ -1693,9 +1805,10 @@ local function drawProjectSectionActions(section, spawner, projectMap, buttonTex
         actionButtonClicked = true
         ImGui.OpenPopup(popupId)
     end
+    ImGui.EndDisabled()
     ImGui.PopStyleColor()
     style.pushButtonNoBG(false)
-    style.tooltip("Edit project tag")
+    style.tooltip(listIncomplete and blockedTooltip or "Edit project tag", ImGuiHoveredFlags.AllowWhenDisabled)
 
     if ImGui.BeginPopup(popupId) then
         style.mutedText("Project tag")
@@ -1925,6 +2038,7 @@ function savedUI.draw(spawner)
 
     groupLoadManager.drawProgress(style)
     groupAMMImportManager.drawProgress(style)
+    savedUI.drawLoadingProgress()
 
     local projectSpawn = savedUI.projectSpawn
     if projectSpawn then
@@ -2023,7 +2137,7 @@ function savedUI.draw(spawner)
         end
     end
 
-    if not visibleResults and filteredCorruptedCount == 0 then
+    if not visibleResults and filteredCorruptedCount == 0 and not savedUI.isLoading() then
         style.mutedText("No saved entries match the current search.")
     end
 
@@ -2305,7 +2419,9 @@ function savedUI.handlePopUp()
     ammImportReportPopup.draw()
 end
 
+---Drops every cached entry and queues the whole folder to be loaded again.
 function savedUI.reload()
+    loadQueue = createLoadQueue()
     savedUI.files = {}
     savedUI.invalidFiles = {}
     savedUI.stalePayloads = {}
@@ -2326,14 +2442,8 @@ function savedUI.reload()
     ammImportPresetPopup.reset()
     backup.invalidateInfoCache()
 
-    for _, file in pairs(dir("data/objects")) do
-        if #file.name > 5 and file.name:sub(-5) == ".json" then
-            loadSavedEntry(file.name)
-        end
-    end
-
-    -- This *was* the scan, so the throttled one does not need to repeat it on the next draw.
-    savedUI.lastFileScanAt = os.clock()
+    savedUI.invalidateFileScan()
+    syncSavedFileCaches()
 end
 
 return savedUI

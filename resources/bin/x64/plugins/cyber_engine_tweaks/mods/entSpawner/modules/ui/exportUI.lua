@@ -173,6 +173,12 @@ function exportUI.resolveGroupFileName(group)
                 return fileName
             end
         end
+
+        if savedUI.isLoading() then
+            -- The answer ends up in saved templates, so it cannot be a guess: load the rest now.
+            savedUI.updateLoading(math.huge)
+            return exportUI.resolveGroupFileName(group)
+        end
     end
 
     return name .. ".json"

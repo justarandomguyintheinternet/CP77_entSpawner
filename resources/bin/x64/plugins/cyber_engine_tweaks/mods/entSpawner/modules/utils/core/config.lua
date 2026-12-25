@@ -1,5 +1,6 @@
 local logger = require("modules/utils/core/logger")
 local pathOrigin = require("modules/utils/data/pathOrigin")
+local jsonReader = require("modules/utils/core/jsonReader")
 config = {}
 
 ---@class ConfigSpawnFileEntry
@@ -319,11 +320,10 @@ function config.tryCreateConfig(path, data)
     end
 end
 
----Loads and decodes a JSON file.
----Returns an empty table when the file is missing, invalid, or not a JSON object/array.
+---Reads the text of a JSON file about to be decoded, logging why when it cannot be read.
 ---@param path string Source JSON path.
----@return table<string, any> decoded Decoded JSON table, or `{}` on failure.
-function config.loadFile(path)
+---@return string? raw
+local function readJSONText(path)
     recoverSwapFile(path)
 
     local raw, openErr = readAll(path)
@@ -333,8 +333,28 @@ function config.loadFile(path)
         else
             logger:warn("Failed to load file: " .. path .. ", restoring empty state")
         end
-        return {}
     end
+
+    return raw
+end
+
+---Starts loading a JSON file over several frames.
+---The text is read at once, so nothing keeps the file open; only decoding it is spread out.
+---@param path string Source JSON path.
+---@return jsonReader? reader `nil` when the file cannot be read.
+function config.beginLoad(path)
+    local raw = readJSONText(path)
+
+    return raw and jsonReader.new(raw) or nil
+end
+
+---Loads and decodes a JSON file.
+---Returns an empty table when the file is missing, invalid, or not a JSON object/array.
+---@param path string Source JSON path.
+---@return table<string, any> decoded Decoded JSON table, or `{}` on failure.
+function config.loadFile(path)
+    local raw = readJSONText(path)
+    if raw == nil then return {} end
 
     local decoded = {}
     local success = pcall(function ()
@@ -640,6 +660,19 @@ function config.loadFiles(path, files)
     return files
 end
 
+---@param spawnPath string
+---@param className string?
+---@param fileName string
+---@return ConfigSpawnPathEntry
+local function newPathEntry(spawnPath, className, fileName)
+    return {
+        data = { spawnData = spawnPath, deviceClassName = className },
+        lastSpawned = nil,
+        name = spawnPath,
+        fileName = fileName
+    }
+end
+
 ---Recursively loads spawn paths from `.txt` files in a directory.
 ---Each line becomes one spawn entry with `data.spawnData` and optional `data.deviceClassName`.
 ---Accepted line formats:
@@ -701,12 +734,7 @@ function config.loadLists(path, paths, rootPath)
             for line in data:lines() do
                 local className, spawnPath = parseSpawnListLine(line)
                 if spawnPath ~= "" then
-                    table.insert(paths, {
-                        data = { spawnData = spawnPath, deviceClassName = className },
-                        lastSpawned = nil,
-                        name = spawnPath,
-                        fileName = utils.getFileName(spawnPath)
-                    })
+                    table.insert(paths, newPathEntry(spawnPath, className, utils.getFileName(spawnPath)))
                 end
             end
 
@@ -720,6 +748,19 @@ function config.loadLists(path, paths, rootPath)
     table.sort(paths, function(a, b) return a.name < b.name end)
 
     return paths
+end
+
+---Copies the entries of `config.loadLists`, without the fields that were added to them since.
+---@param entries ConfigSpawnPathEntry[]
+---@return ConfigSpawnPathEntry[]
+function config.copyLists(entries)
+    local copies = {}
+
+    for index, entry in ipairs(entries) do
+        copies[index] = newPathEntry(entry.name, entry.data.deviceClassName, entry.fileName)
+    end
+
+    return copies
 end
 
 ---Copies keys from `source` into `target` only when missing in `target`.

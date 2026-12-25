@@ -17,43 +17,28 @@ local spot = "base\\amm_props\\entity\\ambient_spot_light"
 
 local componentNames = { "Light0275", "Light7460", "Light5050", "Light1783", "Light5638", "amm_light", "Light5520", "Light7161", "Light0034", "Light2702", "Light1460", "Light6337", "Light2103", "Light6270", "Light5424", "Light7002", "L_Main", "Light6234", "LT_Point", "LT_Spot", "Light6765", "Light4716", "Light_Main8854", "Light_Main", "Light", "Light_Glow", "head_light_left_01", "head_light_right_01", "Mesh4713", "Light_DistantLight" }
 
----@param spawnUI spawnUI
----@param AMM table
-function amm.generateProps(spawnUI, AMM, spawner)
-    local props = AMM.API.GetAMMProps()
-
-    local propsService = require("modules/utils/pipeline/tasks"):new()
-
-    for _, prop in pairs(props) do
-        propsService:addTask(function ()
-            local new = require("modules/classes/editor/spawnableElement"):new(spawnUI)
-            new.spawnable = require("modules/classes/spawn/entity/ammEntity"):new()
-            new.spawnable:loadSpawnData({ spawnData = prop.path }, Vector4.new(0, 0, 0, 0), EulerAngles.new(0, 0, 0))
-            new.name = new.spawnable:generateName(prop.name)
-
-            local name = utils.createFileName(prop.name)
-            if name == "" then
-                name = "unnamed"
-            end
-
-            config.saveFile("data/spawnables/entity/amm/" .. name .. ".json", new:serialize())
-
-            amm.progress = amm.progress + 1
-            propsService:taskCompleted()
-        end)
+---Lists the props AMM knows, custom ones included, as Spawn New entries.
+---@param instance spawnable Any instance of the class spawning them, it derives the entry names.
+---@return ConfigSpawnPathEntry[] entries Empty when AMM is not available.
+function amm.loadPropList(instance)
+    local ok, props = pcall(function ()
+        local mod = GetMod("AppearanceMenuMod")
+        return mod and mod.API.GetAMMProps() or {}
+    end)
+    if not ok then
+        logger:warn("[AMM] Could not read the list of props: " .. tostring(props))
+        return {}
     end
 
-    amm.importing = true
-    amm.total = #props
-    amm.progress = 0
+    local entries = {}
+    for _, prop in ipairs(props) do
+        if prop.name and prop.path then
+            local name = instance:generateName(prop.name)
+            table.insert(entries, { data = { spawnData = prop.path }, lastSpawned = nil, name = name, fileName = name })
+        end
+    end
 
-    propsService.taskDelay = 0.01
-    propsService:run(true)
-
-    propsService:onFinalize(function ()
-        spawnUI.loadSpawnData(spawner)
-        amm.importing = false
-    end)
+    return entries
 end
 
 local function getAMMLightByID(lights, id)

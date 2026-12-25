@@ -330,6 +330,27 @@ local function collapseSpawnListToSingleEntry(spawnList, label)
     spawnList.isPaths = false
 end
 
+---Loads the spawn list of a class from wherever it is stored. Every kind yields the same entry shape.
+---@param instance spawnable
+---@param loadedLists table<string, table[]> Path lists read so far, by directory. Several classes share one.
+---@return table[]
+local function loadSpawnListData(instance, loadedLists)
+    if instance.spawnListType == "list" then
+        local path = instance.spawnDataPath
+        if loadedLists[path] then
+            -- Entries hold per-class state such as `lastSpawned`, so each class needs its own.
+            return config.copyLists(loadedLists[path])
+        end
+
+        loadedLists[path] = config.loadLists(path)
+        return loadedLists[path]
+    elseif instance.spawnListType == "amm" then
+        return amm.loadPropList(instance)
+    end
+
+    return config.loadFiles(instance.spawnDataPath)
+end
+
 ---Builds the entry list of a variant that hosts several spawnable classes, and records the
 ---hosted sources on the spawn list.
 ---
@@ -340,8 +361,9 @@ end
 ---`nodeType` entry filter groups by.
 ---@param spawnList table
 ---@param sources {modulePath: string, label: string}[]
+---@param loadedLists table<string, table[]> See `loadSpawnListData`.
 ---@return table entries
-local function mergeHostedSpawnSources(spawnList, sources)
+local function mergeHostedSpawnSources(spawnList, sources, loadedLists)
     local merged = {}
     spawnList.hostedSources = {}
 
@@ -375,9 +397,8 @@ local function mergeHostedSpawnSources(spawnList, sources)
         end
 
         -- Hosted classes need not agree on how their list is stored: an asset browser reads
-        -- path lists, a preset browser reads exported files. Both yield the same entry shape.
-        local loadSpawnDataFn = instance.spawnListType == "list" and config.loadLists or config.loadFiles
-        for _, entry in ipairs(loadSpawnDataFn(instance.spawnDataPath)) do
+        -- path lists, a preset browser reads exported files.
+        for _, entry in ipairs(loadSpawnListData(instance, loadedLists)) do
             entry.modulePath = source.modulePath
             entry.nodeTypeLabel = label
             table.insert(merged, entry)
@@ -598,6 +619,7 @@ function spawnUI.loadSpawnData(spawner)
     local visualizerGroups = {}
     local visualizerModuleSet = {}
     local settingsChanged = false
+    local loadedLists = {}
 
     pathOrigin.beginListScan()
 
@@ -626,9 +648,8 @@ function spawnUI.loadSpawnData(spawner)
             local variantInstance = variant.class:new()
             local modulePath = variantInstance.modulePath
             local isPaths = variantInstance.spawnListType == "list"
-            local loadSpawnDataFn = isPaths and config.loadLists or config.loadFiles
             local spawnList = {
-                data = loadSpawnDataFn(variantInstance.spawnDataPath),
+                data = loadSpawnListData(variantInstance, loadedLists),
                 class = variant.class,
                 modulePath = modulePath,
                 info = { node = variantInstance.node, description = variantInstance.description, previewNote = variantInstance.previewNote },
@@ -645,7 +666,7 @@ function spawnUI.loadSpawnData(spawner)
             -- related world nodes. Every entry then carries the module that spawns it, and an
             -- entry filter narrows the list to one node type.
             if variant.sources then
-                spawnList.data = mergeHostedSpawnSources(spawnList, variant.sources)
+                spawnList.data = mergeHostedSpawnSources(spawnList, variant.sources, loadedLists)
                 spawnList.info = buildHostedSpawnInfo(spawnList, variant, variantInstance)
             end
 
@@ -653,6 +674,8 @@ function spawnUI.loadSpawnData(spawner)
                 for _, entry in ipairs(spawnList.data) do
                     entry.fileName = variant.class.getAssetName(entry.name)
                 end
+                -- Another class sharing this list must not inherit these names.
+                loadedLists[variantInstance.spawnDataPath] = nil
             end
 
             if variantInstance.collapseSpawnList then
@@ -3170,16 +3193,15 @@ function spawnUI.drawAll()
         ImGui.SameLine()
 
         style.pushGreyedOut(not AMM)
-        if not amm.importing then
-            if ImGui.Button("Generate AMM Props") and AMM then
-                amm.generateProps(spawnUI, AMM, spawnUI.spawner)
-            end
-            style.tooltip("Generate files for spawning, from current list of AMM props")
-        else
-            ImGui.ProgressBar(amm.progress / amm.total, 200, 30, string.format("%.2f%%", (amm.progress / amm.total) * 100))
+        if ImGui.Button(IconGlyphs.Reload .. "##reloadAMMProps") and AMM then
+            local spawnList = spawnUI.getActiveSpawnList()
+            spawnList.data = amm.loadPropList(spawnList.class:new())
+            sortSpawnList(spawnList)
+            spawnUI.invalidateFilterCaches()
+            spawnUI.refresh()
         end
-
         style.popGreyedOut(not AMM)
+        style.tooltip(AMM and "Reload the list of props from AMM" or "The props come from Appearance Menu Mod, which is not installed")
     end
 
     style.spacedSeparator()

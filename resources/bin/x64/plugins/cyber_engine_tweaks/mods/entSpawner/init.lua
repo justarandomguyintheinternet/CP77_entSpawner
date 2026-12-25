@@ -104,7 +104,6 @@ function spawner:new()
 
         self.baseUI.init()
         self.baseUI.savedUI.spawner = self
-        self.baseUI.savedUI.backwardComp()
         self.baseUI.savedUI.filter = settings.savedUIFilter
         self.baseUI.spawnUI.filter = settings.spawnUIFilter
         self.baseUI.spawnUI.loadSpawnData(self)
@@ -196,6 +195,9 @@ function spawner:new()
         -- time-based. Gating it on "in game and not in a menu" would stop the auto-save clock exactly
         -- while someone is tabbed out, which is when a crash is most likely to cost work.
         persistenceManager.update(dt)
+
+        -- Outside of it too, so the projects are ready by the time the overlay or a save is opened.
+        self.baseUI.savedUI.updateLoading()
 
         if self.editor.camera then
             self.editor.camera.deltaTime = dt

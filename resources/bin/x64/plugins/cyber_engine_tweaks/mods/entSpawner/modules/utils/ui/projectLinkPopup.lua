@@ -198,6 +198,9 @@ end
 ---@param spawner spawner
 ---@return string? selectedFileName
 local function drawProjectList(spawner)
+    local savedUI = spawner.baseUI.savedUI
+    savedUI.drawLoadingProgress()
+
     local entries = collectProjects(spawner)
     local filter = projectLinkPopup.filter
 
@@ -243,7 +246,7 @@ local function drawProjectList(spawner)
             end
         end
 
-        if shown == 0 then
+        if shown == 0 and not savedUI.isLoading() then
             style.mutedText(#entries == 0 and "No saved projects yet." or "No project matches the search.")
         end
 
