@@ -212,6 +212,7 @@ local AMM = nil
 ---@field popupData table
 ---@field dragging boolean
 ---@field dragData table?
+---@field dragOnDrop fun(payload: table)? Drop action of the dragged row
 ---@field lastSpawnedClass table?
 ---@field lastSpawnedEntry table?
 ---@field lastSpawnedIsFavorite boolean
@@ -250,6 +251,7 @@ spawnUI = {
     popupSpawnHit = nil,
     dragging = false,
     dragData = nil,
+    dragOnDrop = nil,
     lastSpawnedClass = nil,
     lastSpawnedEntry = nil,
     lastSpawnedIsFavorite = false,
@@ -2323,6 +2325,7 @@ function spawnUI.handleRowDrag(payload, onDrop)
         if not spawnUI.dragging and ImGui.IsItemHovered() then
             spawnUI.dragging = true
             spawnUI.dragData = payload
+            spawnUI.dragOnDrop = onDrop
         end
 
         return
@@ -2332,11 +2335,12 @@ function spawnUI.handleRowDrag(payload, onDrop)
 
     if not ImGui.IsItemHovered() then
         spawnUI.popupSpawnHit = editor.getCursorSceneHit()
-        onDrop(spawnUI.dragData)
+        spawnUI.dragOnDrop(spawnUI.dragData)
     end
 
     spawnUI.dragging = false
     spawnUI.dragData = nil
+    spawnUI.dragOnDrop = nil
     spawnUI.popupSpawnHit = nil
 end
 

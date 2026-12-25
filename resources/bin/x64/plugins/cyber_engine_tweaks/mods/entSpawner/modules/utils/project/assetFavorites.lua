@@ -17,11 +17,13 @@ local NO_TAG_GROUP_NAME = "No Tag"
 ---@field byKey table<string, assetFavoriteEntry>
 ---@field tags table<string, {icon: string}>
 ---@field loaded boolean
+---@field revision number Incremented on every change, for callers caching derived data
 local assetFavorites = {
     entries = {},
     byKey = {},
     tags = {},
-    loaded = false
+    loaded = false,
+    revision = 0
 }
 
 ---@class assetFavoriteEntry
@@ -115,6 +117,7 @@ end
 
 ---Loads favorites and the tag registry from disk.
 function assetFavorites.load()
+    assetFavorites.revision = assetFavorites.revision + 1
     assetFavorites.entries = {}
     assetFavorites.byKey = {}
     assetFavorites.tags = {}
@@ -159,6 +162,8 @@ end
 ---Inside `runBatch` the write is deferred and `true` is returned right away.
 ---@return boolean success
 function assetFavorites.save()
+    assetFavorites.revision = assetFavorites.revision + 1
+
     if suspendedSaves > 0 then
         pendingSave = true
         return true

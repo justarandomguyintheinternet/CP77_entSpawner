@@ -5,6 +5,7 @@ local settings = require("modules/utils/core/settings")
 local input = require("modules/utils/core/input")
 local logger = require("modules/utils/core/logger")
 local previewControls = require("modules/utils/preview/previewControls")
+local prefabPreview = require("modules/utils/preview/prefabPreview")
 
 -- Icon a category is created with, until it is given one of its own
 local DEFAULT_CATEGORY_ICON = "EmoticonOutline"
@@ -22,6 +23,7 @@ local DEFAULT_CATEGORY_ICON = "EmoticonOutline"
 ---@field openPopup boolean
 ---@field popupItem favorite?
 ---@field popupItemConflict boolean
+---@field popupCategory category? Category whose settings popup is open
 ---@field openCreatePopup boolean
 ---@field createItem favorite?
 ---@field createTargetCategoryName string
@@ -52,6 +54,7 @@ local prefabsUI = {
     openPopup = false,
     popupItem = nil,
     popupItemConflict = false,
+    popupCategory = nil,
 
     openCreatePopup = false,
     createItem = nil,
@@ -111,9 +114,18 @@ local function drawPrefabsSpawnOptionsRow()
     )
 end
 
+---@type {rows: table[], filter: string, tagsAND: boolean, tagSignature: string}?
+local listCache = nil
+
+---Drops the cached list rows. Called after any change to the categories, their prefabs or their open state.
+function prefabsUI.invalidateRows()
+    listCache = nil
+end
+
 ---@param spawner spawner
 function prefabsUI.init(spawner)
     prefabsUI.spawnUI = spawner.baseUI.spawnUI
+    prefabsUI.invalidateRows()
 
     for _, file in pairs(dir("data/favorite")) do
         if file.name:match("^.+(%..+)$") == ".json" then
@@ -722,15 +734,36 @@ function prefabsUI.drawSelectCategory(categoryName)
     return categoryName, false
 end
 
+-- Row height in use, and the theoretical height it was measured for
+local rowMetrics = { base = 0, height = 0 }
+
 ---Height of one list row, shared with any list reusing `prefabsUI.pushRow`.
+---Raised to the tallest row measured so far, as the list clipper needs a uniform height.
 ---@param padding number
 ---@return number
-function prefabsUI.getRowHeight(padding)
-    return ImGui.GetFrameHeight() + (padding - style.viewSize) * 2
+local function getRowHeight(padding)
+    local base = ImGui.GetFrameHeight() + (padding - style.viewSize) * 2
+
+    if rowMetrics.base ~= base then
+        rowMetrics.base = base
+        rowMetrics.height = base
+    end
+
+    return rowMetrics.height
 end
 
+---@class prefabsRowContext
+---@field row number Zero based row index
+---@field depth number Indent levels
+---@field padding number
+---@field rowHeight number
+---@field hoveredPreview table? Set by the row whose asset preview is hovered
+---@field lastRow number? Index of the previously drawn row
+---@field lastRowY number?
+
+---@param context prefabsRowContext
 function prefabsUI.pushRow(context)
-    ImGui.TableNextRow(ImGuiTableRowFlags.None, prefabsUI.getRowHeight(context.padding))
+    ImGui.TableNextRow(ImGuiTableRowFlags.None, context.rowHeight)
     if context.row % 2 == 0 then
         ImGui.TableSetBgColor(ImGuiTableBgTarget.RowBg0, 0.2, 0.2, 0.2, 0.3)
     else
@@ -738,6 +771,17 @@ function prefabsUI.pushRow(context)
     end
 
     ImGui.TableNextColumn()
+
+    local y = ImGui.GetCursorPosY()
+    if context.lastRow == context.row - 1 then
+        local measured = y - context.lastRowY
+        -- Tolerance absorbs float noise at large scroll offsets
+        if measured > rowMetrics.height + 0.1 then
+            rowMetrics.height = math.ceil(measured - 0.1)
+        end
+    end
+    context.lastRow = context.row
+    context.lastRowY = y
 end
 
 ---Applies an open state to one category and, when grouped, to its tag sub-groups.
@@ -756,6 +800,8 @@ local function setAllCategoriesOpen(open)
     for _, category in pairs(prefabsUI.categories) do
         setCategoryOpenRecursive(category, open)
     end
+
+    prefabsUI.invalidateRows()
 end
 
 ---Draws the expand all / collapse all row shown above the prefabs list.
@@ -774,22 +820,48 @@ function prefabsUI.drawExpandCollapseRow()
     ImGui.Separator()
 end
 
+-- Entry whose asset preview was started by a list row
+local previewedEntry = nil
+
+---Stops the asset preview once no row of the previewed entry is hovered anymore.
+---@param hoveredEntry table?
+local function updateRowPreview(hoveredEntry)
+    if hoveredEntry then
+        previewedEntry = hoveredEntry
+        return
+    end
+
+    if not previewedEntry then return end
+
+    local spawnUI = prefabsUI.spawnUI
+    if spawnUI.hoveredEntry == previewedEntry and (spawnUI.previewInstance or spawnUI.previewTimer or prefabPreview.isActive()) then
+        spawnUI.hoveredEntry = nil
+        spawnUI.stopActiveAssetPreview()
+    end
+
+    previewedEntry = nil
+end
+
 ---Draws the striped-row list shell shared by the Prefabs and Favorites lists:
----scroll child, single-column table, caller-provided rows, then filler rows so the
+---scroll child, single-column table, the rows in view, then filler rows so the
 ---striping covers the whole area.
 ---@param idScope string Unique ImGui id scope of the child + table.
----@param drawRows fun(context: table) Draws the actual rows, advancing `context.row`.
+---@param rows {depth: number}[] Flat list of every row.
+---@param drawRow fun(row: table, context: prefabsRowContext) Draws one row, starting with `prefabsUI.pushRow`.
 ---@param drawEmptyState fun()? Drawn above the table, before any row.
-function prefabsUI.drawRowTable(idScope, drawRows, drawEmptyState)
+function prefabsUI.drawRowTable(idScope, rows, drawRow, drawEmptyState)
     local cellPadding = 3 * style.viewSize
     local _, y = ImGui.GetContentRegionAvail()
     y = math.max(y, 300 * style.viewSize)
-    local nRows = math.floor(y / prefabsUI.getRowHeight(cellPadding))
+    local rowHeight = getRowHeight(cellPadding)
+    local nRows = math.floor(y / rowHeight)
 
+    ---@type prefabsRowContext
     local context = {
         row = 0,
         depth = 0,
-        padding = cellPadding
+        padding = cellPadding,
+        rowHeight = rowHeight
     }
 
     ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, 7.5 * style.viewSize, cellPadding)
@@ -801,11 +873,20 @@ function prefabsUI.drawRowTable(idScope, drawRows, drawEmptyState)
         end
 
         if ImGui.BeginTable("##" .. idScope .. "ListTable", 1, ImGuiTableFlags.ScrollX or ImGuiTableFlags.NoHostExtendX) then
-            drawRows(context)
+            local clipper = ImGuiListClipper.new()
+            clipper:Begin(#rows, rowHeight)
 
-            while context.row < nRows do
+            while clipper:Step() do
+                for i = clipper.DisplayStart + 1, clipper.DisplayEnd do
+                    context.row = i - 1
+                    context.depth = rows[i].depth
+                    drawRow(rows[i], context)
+                end
+            end
+
+            for row = #rows, nRows - 1 do
+                context.row = row
                 prefabsUI.pushRow(context)
-                context.row = context.row + 1
             end
 
             ImGui.EndTable()
@@ -814,18 +895,49 @@ function prefabsUI.drawRowTable(idScope, drawRows, drawEmptyState)
     end
 
     ImGui.PopStyleVar(2)
+
+    updateRowPreview(context.hoveredPreview)
+end
+
+---Resolves the cached list rows, rebuilding them when stale.
+---@return {entry: category|favorite, depth: number, count: number?}[]
+local function resolveRows()
+    local tagSignature = utils.getSelectionSignature(settings.filterTags)
+
+    if listCache
+        and listCache.filter == settings.favoritesFilter
+        and listCache.tagsAND == settings.favoritesTagsAND
+        and listCache.tagSignature == tagSignature then
+        return listCache.rows
+    end
+
+    local keys = utils.getKeys(prefabsUI.categories)
+    table.sort(keys)
+
+    local rows = {}
+    for _, key in ipairs(keys) do
+        prefabsUI.categories[key]:appendRows(rows, 0)
+    end
+
+    listCache = {
+        rows = rows,
+        filter = settings.favoritesFilter,
+        tagsAND = settings.favoritesTagsAND,
+        tagSignature = tagSignature
+    }
+
+    return rows
 end
 
 function prefabsUI.drawMain()
-    prefabsUI.drawRowTable("favorites", function (context)
-        local keys = utils.getKeys(prefabsUI.categories)
-        table.sort(keys)
-
-        for _, key in pairs(keys) do
-            context.depth = 0
-            prefabsUI.categories[key]:draw(context)
-        end
+    prefabsUI.drawRowTable("favorites", resolveRows(), function (row, context)
+        row.entry:draw(context, row.count)
     end)
+
+    -- Drawn outside the list, so it survives its row being scrolled or filtered out
+    if prefabsUI.popupCategory then
+        prefabsUI.popupCategory:drawEditPopup()
+    end
 end
 
 function prefabsUI.drawMergeTags()

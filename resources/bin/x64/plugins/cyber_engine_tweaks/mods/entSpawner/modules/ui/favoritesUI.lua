@@ -20,11 +20,16 @@ local TAG_ICONS_LEFT_MARGIN = 12
 -- needs far more room than the regular name / search inputs
 local IMPORT_CODE_MAX_LENGTH = 1024 * 256
 
--- Asset preview hover tracking. A favorite is listed once per tag it carries, so the
--- same entry is drawn by several rows in one frame: whether its preview should stop
--- can only be decided once every row had its say, not from a single non hovered one.
-local hoveredPreviewEntry = nil
-local previewEntry = nil
+---@class favoritesListCache
+---@field rows table[] Visible rows, see `prefabsUI.drawRowTable`
+---@field hasVisibleEntry boolean Whether any favorite matches the filters
+---@field revision number
+---@field filter string
+---@field tagsAND boolean
+---@field tagSignature string
+
+---@type favoritesListCache?
+local listCache = nil
 
 ---Spawn New > Favorites sub-tab.
 ---Favorites are bookmarks to assets of the "All" sub-tab, organized with tags.
@@ -315,12 +320,15 @@ local function setGroupOpen(groupKey, open)
 
     -- Closed is the default, so only opened groups are persisted.
     settings.assetFavoritesGroupOpen[groupKey] = open == true or nil
+    listCache = nil
     settings.save()
 end
 
 ---Opens or closes every tag group at once, with a single settings write.
 ---@param open boolean
 local function setAllGroupsOpen(open)
+    listCache = nil
+
     if not open then
         settings.assetFavoritesGroupOpen = {}
         settings.save()
@@ -448,6 +456,7 @@ local function transferGroupOpenState(oldKey, newKey)
         return
     end
 
+    listCache = nil
     settings.assetFavoritesGroupOpen[oldKey] = nil
     if newKey then
         settings.assetFavoritesGroupOpen[newKey] = true
@@ -1134,13 +1143,10 @@ local function drawEntry(entry, context)
     end
 
     -- Asset preview, using the spawn list the favorite belongs to.
-    -- Stopping it is left to `drawMain`, once every row of the entry has been drawn.
     if spawnList and ImGui.IsItemHovered() and settings.assetPreviewEnabled[entry.modulePath] then
-        hoveredPreviewEntry = entry
+        context.hoveredPreview = entry
         spawnUI.handleAssetPreviewHovered(entry, false, spawnList)
     end
-
-    context.row = context.row + 1
 
     ImGui.SameLine()
     style.pushListRowContent()
@@ -1225,15 +1231,12 @@ local function drawGroup(group, context)
         openTagSettings(group.name)
     end
 
-    context.row = context.row + 1
-
     ImGui.SameLine()
     style.pushListRowContent()
 
     ImGui.SetNextItemAllowOverlap()
     if ImGui.Button(open and IconGlyphs.MenuDownOutline or IconGlyphs.MenuRightOutline) then
-        open = not open
-        setGroupOpen(group.key, open)
+        setGroupOpen(group.key, not open)
     end
 
     ImGui.SameLine()
@@ -1256,60 +1259,69 @@ local function drawGroup(group, context)
     style.popListRowContent(1)
 
     ImGui.PopID()
+end
 
-    if not open then return end
+---Resolves the cached list rows, rebuilding them when the favorites, filters or open groups changed.
+---@return favoritesListCache
+local function resolveList()
+    local tagSignature = utils.getSelectionSignature(settings.assetFavoritesFilterTags)
 
-    context.depth = context.depth + 1
-    for _, entry in ipairs(group.entries) do
-        drawEntry(entry, context)
+    if listCache
+        and listCache.revision == assetFavorites.revision
+        and listCache.filter == settings.assetFavoritesFilter
+        and listCache.tagsAND == settings.assetFavoritesTagsAND
+        and listCache.tagSignature == tagSignature then
+        return listCache
     end
-    context.depth = context.depth - 1
+
+    local rows = {}
+    local hasVisibleEntry = false
+
+    for _, group in ipairs(buildTagGroups()) do
+        table.insert(rows, { group = group, depth = 0 })
+        hasVisibleEntry = hasVisibleEntry or #group.entries > 0
+
+        if isGroupOpen(group.key) then
+            for _, entry in ipairs(group.entries) do
+                table.insert(rows, { entry = entry, depth = 1 })
+            end
+        end
+    end
+
+    listCache = {
+        rows = rows,
+        hasVisibleEntry = hasVisibleEntry,
+        revision = assetFavorites.revision,
+        filter = settings.assetFavoritesFilter,
+        tagsAND = settings.assetFavoritesTagsAND,
+        tagSignature = tagSignature
+    }
+
+    return listCache
 end
 
 ---Draws the favorites list, using the same table / row layout as the prefabs list.
 function favoritesUI.drawMain()
-    local groups = buildTagGroups()
-
-    hoveredPreviewEntry = nil
-
-    local hasVisibleEntry = false
-    for _, group in ipairs(groups) do
-        if #group.entries > 0 then
-            hasVisibleEntry = true
-            break
-        end
-    end
+    local list = resolveList()
 
     prefabsUI.drawRowTable(
         "assetFavorites",
-        function (context)
-            for _, group in ipairs(groups) do
-                context.depth = 0
-                drawGroup(group, context)
+        list.rows,
+        function (row, context)
+            if row.group then
+                drawGroup(row.group, context)
+            else
+                drawEntry(row.entry, context)
             end
         end,
         function ()
             if assetFavorites.getCount() == 0 then
                 style.mutedText("No favorites yet. Right click an asset in the \"All\" sub-tab and pick \"Add to favorites\".")
-            elseif not hasVisibleEntry then
+            elseif not list.hasVisibleEntry then
                 style.mutedText("No favorite matches the current filters.")
             end
         end
     )
-
-    -- The mouse left every row the previewed favorite is listed on
-    if hoveredPreviewEntry then
-        previewEntry = hoveredPreviewEntry
-    elseif previewEntry then
-        local spawnUI = favoritesUI.spawnUI
-
-        if spawnUI.hoveredEntry == previewEntry and (spawnUI.previewInstance or spawnUI.previewTimer) then
-            spawnUI.hoveredEntry = nil
-            spawnUI.stopActiveAssetPreview()
-        end
-
-        previewEntry = nil
-    end
 end
 
 ---Draws the target group selector plus the options button, on one line.

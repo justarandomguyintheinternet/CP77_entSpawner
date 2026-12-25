@@ -329,15 +329,12 @@ function favorite:draw(context)
     local isSingleAsset = self.data.modulePath == SPAWNABLE_ELEMENT_MODULE_PATH
     local previewEnabled = settings.prefabsAssetPreviewEnabled ~= false
     if previewEnabled and isSingleAsset and ImGui.IsItemHovered() and settings.assetPreviewEnabled[self.data.spawnable.modulePath] then
+        context.hoveredPreview = self
         self.spawnUI.handleAssetPreviewHovered(self, true)
     elseif previewEnabled and not isSingleAsset and ImGui.IsItemHovered() and prefabPreview.isPreviewable(self.data, self:getAssetCount()) then
+        context.hoveredPreview = self
         self.spawnUI.handlePrefabPreviewHovered(self)
-    elseif self.spawnUI.hoveredEntry == self and (self.spawnUI.previewInstance or self.spawnUI.previewTimer or prefabPreview.isActive()) then
-        self.spawnUI.hoveredEntry = nil
-        self.spawnUI.stopActiveAssetPreview()
     end
-
-	context.row = context.row + 1
 
 	ImGui.SameLine()
 	style.pushListRowContent()

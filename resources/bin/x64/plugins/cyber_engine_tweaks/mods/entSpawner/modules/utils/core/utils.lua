@@ -1191,6 +1191,20 @@ function miscUtils.toKeySet(list)
     return set
 end
 
+---Builds a string identifying the content of a selection map, to detect in-place edits.
+---@param selections table<string, boolean>?
+---@return string
+function miscUtils.getSelectionSignature(selections)
+    local parts = {}
+
+    for key, isSelected in pairs(selections or {}) do
+        table.insert(parts, tostring(key) .. "=" .. tostring(isSelected))
+    end
+    table.sort(parts)
+
+    return table.concat(parts, "\1")
+end
+
 ---Creates a debounced-save pair for a settings field edited by typing.
 ---`schedule` coalesces rapid edits into one write, `flush` writes immediately.
 ---@param delay number? Debounce delay in seconds (default `0.35`).

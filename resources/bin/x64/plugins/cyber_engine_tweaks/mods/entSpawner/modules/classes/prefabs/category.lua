@@ -537,6 +537,12 @@ function category:drawConvertToFavorites()
 	ImGui.ShowToast(ImGui.Toast.new(ImGui.ToastType.Success, 2500, string.format("%d favorite(s) added, %d updated, %d skipped", added, updatedCount, skipped)))
 end
 
+---Stages the settings popup of this category, drawn by `prefabsUI.drawMain`.
+function category:openSettings()
+	self.openPopup = true
+	self.prefabsUI.popupCategory = self
+end
+
 function category:drawEditPopup()
 	if ImGui.IsPopupOpen("##editCategory" .. self.fileName) then
         style.setCursorRelativeAppearing(-5, -5)
@@ -616,6 +622,8 @@ function category:drawEditPopup()
 		end
 
 		ImGui.EndPopup()
+    elseif not self.openPopup then
+        self.prefabsUI.popupCategory = nil
     end
 
     if self.openPopup then
@@ -652,21 +660,12 @@ function category:drawSideButtons()
 
 	ImGui.SetNextItemAllowOverlap()
 	if ImGui.Button(IconGlyphs.CogOutline) then
-		self.openPopup = true
-	end
-end
-
-function category:drawEntries(context, entries)
-	if self.headerOpen then
-		context.depth = context.depth + 1
-		for _, entry in pairs(entries) do
-			entry:draw(context)
-		end
-		context.depth = context.depth - 1
+		self:openSettings()
 	end
 end
 
 function category:loadVirtualGroups()
+	self.prefabsUI.invalidateRows()
 	self.virtualGroups = {}
 	local tags = {}
 	local noTag = {}
@@ -772,14 +771,40 @@ function category:getFilteredEntries()
 	return entries
 end
 
----@param context {padding: number, row: number, depth: number}
-function category:draw(context)
+---Appends the row of this category to `rows`, followed by its visible entries when open.
+---@param rows {entry: category|favorite, depth: number, count: number?}[]
+---@param depth number
+function category:appendRows(rows, depth)
 	local filtered = self:getFilteredEntries()
 
 	if #filtered == 0 and (#self.favorites > 0 or isPrefabsFilterActive()) then
 		return
 	end
 
+	table.insert(rows, { entry = self, depth = depth, count = #filtered })
+
+	if not self.headerOpen then return end
+
+	for _, entry in ipairs(filtered) do
+		if self.grouped then
+			entry:appendRows(rows, depth + 1)
+		else
+			table.insert(rows, { entry = entry, depth = depth + 1 })
+		end
+	end
+end
+
+---@param open boolean
+function category:setOpen(open)
+	if self.headerOpen == open then return end
+
+	self.headerOpen = open
+	self.prefabsUI.invalidateRows()
+end
+
+---@param context prefabsRowContext
+---@param count number Entries listed under this category
+function category:draw(context, count)
 	self.prefabsUI.pushRow(context)
 
 	ImGui.PushID(context.row)
@@ -788,23 +813,19 @@ function category:draw(context)
 	ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, 4 * style.viewSize, context.padding * 2 + style.viewSize)
 
     local newState = ImGui.Selectable("##category" .. context.row, self.headerOpen, ImGuiSelectableFlags.SpanAllColumns + ImGuiSelectableFlags.AllowOverlap)
-	if self.headerOpen ~= newState then
-		self.headerOpen = newState
-	end
+	self:setOpen(newState)
 
 	-- Right click is a shortcut to the settings button of the row. Tag sub-groups have none.
 	if not self.isVirtualGroup and ImGui.IsItemClicked(ImGuiMouseButton.Right) then
-		self.openPopup = true
+		self:openSettings()
 	end
-
-	context.row = context.row + 1
 
 	ImGui.SameLine()
 	style.pushListRowContent()
 
 	ImGui.SetNextItemAllowOverlap()
 	if ImGui.Button(self.headerOpen and IconGlyphs.MenuDownOutline or IconGlyphs.MenuRightOutline) then
-		self.headerOpen = not self.headerOpen
+		self:setOpen(not self.headerOpen)
 	end
 	ImGui.SameLine()
 	if self.icon ~= "" then
@@ -820,7 +841,7 @@ function category:draw(context)
 	if self.isVirtualGroup and not self.grouped then
 		ImGui.SameLine()
 		ImGui.AlignTextToFramePadding()
-		style.mutedText("(" .. #filtered .. ")")
+		style.mutedText("(" .. count .. ")")
 	end
 
 	ImGui.SameLine()
@@ -829,12 +850,6 @@ function category:draw(context)
 	style.popListRowContent(1)
 
 	ImGui.PopID()
-
-	if not self.isVirtualGroup then
-		self:drawEditPopup()
-	end
-
-	self:drawEntries(context, filtered)
 end
 
 function category:serialize()
@@ -853,6 +868,8 @@ end
 
 ---@param stateOnly boolean? When true, only persist grouped-state settings and skip writing favorite JSON.
 function category:save(stateOnly)
+	self.prefabsUI.invalidateRows()
+
 	if self.isVirtualGroup then
 		setGroupedState(self.fileName, self.virtualGroupPath, self.grouped)
 		return
@@ -875,6 +892,11 @@ function category:delete()
 	os.remove("data/favorite/" .. self.fileName)
 	clearGroupedState(self.fileName)
 	self.prefabsUI.categories[self.name] = nil
+	self.prefabsUI.invalidateRows()
+
+	if self.prefabsUI.popupCategory == self then
+		self.prefabsUI.popupCategory = nil
+	end
 end
 
 return category
