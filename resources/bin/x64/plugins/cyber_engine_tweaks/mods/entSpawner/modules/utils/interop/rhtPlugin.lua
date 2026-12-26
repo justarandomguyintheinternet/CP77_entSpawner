@@ -1315,7 +1315,7 @@ local function getTypeIndex(node)
 
     for _, typeName in ipairs(TYPE_PRIORITY) do
         local okIsA, isA = pcall(function()
-            return nodeClass:IsA(typeName)
+            return nodeClass:IsSame(typeName)
         end)
 
         if okIsA and isA then

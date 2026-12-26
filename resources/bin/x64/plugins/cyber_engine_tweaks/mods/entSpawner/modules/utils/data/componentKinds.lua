@@ -46,7 +46,7 @@ function componentKinds.findByBase(entries, className)
     if class then
         for _, entry in ipairs(entries) do
             for _, base in ipairs(entry.bases) do
-                if class:IsA(base) then
+                if class:IsSame(base) then
                     found = entry
                     break
                 end

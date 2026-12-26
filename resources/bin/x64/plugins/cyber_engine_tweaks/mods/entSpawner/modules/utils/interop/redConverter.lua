@@ -55,7 +55,7 @@ local CONVERSION_LOG_PATH_SEGMENTS = 24
 
 local function classIsA(class, typeName)
     local ok, isA = pcall(function ()
-        return class and class:IsA(typeName)
+        return class and class:IsSame(typeName)
     end)
 
     return ok and isA == true
@@ -718,7 +718,7 @@ local function convertResRef(data, key)
     local value = ""
 
     if data then
-        if Reflection.GetClassOf(ToVariant(data)):IsA("ISerializable") then
+        if Reflection.GetClassOf(ToVariant(data)):IsSame("ISerializable") then
             value = ResourceHelper.GetReferencePath(data, key):ToString()
         else
             return nil

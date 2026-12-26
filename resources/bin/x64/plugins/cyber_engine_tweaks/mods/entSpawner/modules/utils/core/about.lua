@@ -35,7 +35,7 @@
 ---@field satisfied boolean Present and new enough.
 
 local ARCHIVE_XL_VERSION = "1.28.1"
-local CODEWARE_VERSION = "1.21.2"
+local CODEWARE_VERSION = "1.22.5"
 local COLLISION_PREVIEW_ARCHIVE = "scc_collision.archive"
 
 local about = {
