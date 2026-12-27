@@ -833,6 +833,9 @@ local TYPE_MAP = {
                 occluderType = getEnumIndex("visWorldOccluderType", node.occluderType)
             }
         end,
+        cloneName = function(node)
+            return node.meshPath
+        end,
         category = "Meta",
         sub = "Occluder",
         replacer = true
@@ -1016,6 +1019,11 @@ local TYPE_MAP = {
             end
 
             return data
+        end,
+        -- `spawnData` is the same placeholder entity for every light.
+        cloneName = function(_, data)
+            local option = style.lightTypeOptions[(data.lightType or 0) + 1]
+            return option and ("Static Light - " .. option.label) or "Static Light"
         end,
         category = "Lighting",
         sub = "Static Light",
@@ -2023,6 +2031,21 @@ local function getInstanceScale(node, actorIndex)
     return ok and scale or nil
 end
 
+---Name of a clone: what its definition says, else its asset, else its Spawn New variant for the
+---nodes that have no asset (areas, markers). `spawnNew` reduces a path to its file name.
+---@param node any
+---@param definition table
+---@param data table Spawnable data of the clone.
+---@return string
+local function getCloneName(node, definition, data)
+    local name = definition.cloneName and definition.cloneName(node, data) or data.spawnData
+    if name == nil or name == "" then
+        name = definition.sub or "Node"
+    end
+
+    return tostring(name)
+end
+
 local function spawnClone(node, definition)
     if not rht.spawnUI then
         return nil
@@ -2046,18 +2069,11 @@ local function spawnClone(node, definition)
         return nil
     end
 
+    local data = type(resolvedData) == "table" and resolvedData or { spawnData = resolvedData }
     local entry = {
-        name = "Clone",
-        data = {}
+        name = getCloneName(node, cloneDefinition, data),
+        data = data
     }
-
-    if type(resolvedData) == "table" then
-        entry.data = resolvedData
-        entry.name = tostring(cloneDefinition.sub or "Node") .. " (Clone)"
-    else
-        entry.data = { spawnData = resolvedData }
-        entry.name = tostring(resolvedData)
-    end
 
     local debugName = node and node.debugName and tostring(node.debugName) or ""
     if debugName ~= "" then
