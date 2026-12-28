@@ -421,7 +421,7 @@ end
 ---If the component is currently enabled, it is toggled off/on to refresh rendering.
 ---@param entity entEntity Target entity.
 ---@param scale visualizerScale New scale.
----@param componentName string Existing component name (commonly `"box"`, `"sphere"`, `"cone"`, `"mesh"`, or `"arrows"`).
+---@param componentName string Existing component name (commonly `"box"`, `"sphere"`, `"cone"` or `"mesh"`). The gizmo uses `setArrowScale`.
 function visualizer.updateScale(entity, scale, componentName)
     if not entity then return end
 
@@ -432,11 +432,6 @@ function visualizer.updateScale(entity, scale, componentName)
     if component:IsEnabled() then
         component:Toggle(false)
         component:Toggle(true)
-    end
-
-    if componentName == "arrows" then
-        visualizer.updateScale(entity, ringScale(scale), "rings")
-        visualizer.updateScale(entity, ringScale(scale), "rings_far")
     end
 end
 

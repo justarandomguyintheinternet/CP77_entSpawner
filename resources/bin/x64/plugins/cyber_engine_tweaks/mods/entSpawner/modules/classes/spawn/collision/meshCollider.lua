@@ -185,7 +185,7 @@ function meshCollider:onAssemble(entity)
         "scc\\generated\\geometry_cache\\visual\\" .. self.shapeHash .. ".mesh",
         colors[settings.colliderColor + 1])
 
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+    visualizer.setArrowScale(entity, self:getScaledArrowSize())
 
     if self.isAssetPreview then
         visualizer.toggleAll(entity, true)
@@ -242,7 +242,7 @@ function meshCollider:updateScale(finished, delta)
     end
 
     visualizer.updateScale(entity, self.scale, "mesh")
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+    visualizer.setArrowScale(entity, self:getScaledArrowSize())
 end
 
 function meshCollider:calculateIntersection(origin, ray)

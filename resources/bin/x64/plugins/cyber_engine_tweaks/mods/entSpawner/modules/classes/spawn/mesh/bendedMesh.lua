@@ -4894,7 +4894,7 @@ function bendedMesh:refreshArrowScale()
     local entity = self:getEntity()
     if not entity then return end
 
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+    visualizer.setArrowScale(entity, self:getScaledArrowSize())
     self:setOutline(self.outline)
     self:updatePathVisualization()
 end

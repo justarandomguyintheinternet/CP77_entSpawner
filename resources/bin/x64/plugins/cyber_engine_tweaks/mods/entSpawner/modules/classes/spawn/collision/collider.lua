@@ -224,7 +224,7 @@ function collider:updateScale(finished, delta)
     local entity = self:getEntity()
     if not entity then return end
 
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+    visualizer.setArrowScale(entity, self:getScaledArrowSize())
 
     if self.shape == 0 then
         visualizer.updateScale(entity, self.scale, "box")

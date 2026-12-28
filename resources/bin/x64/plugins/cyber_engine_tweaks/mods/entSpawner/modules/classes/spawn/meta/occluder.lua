@@ -256,7 +256,7 @@ function occluder:onAssemble(entity)
     component.occluderAutohideDistanceScale = self.autohideDistanceScale
     entity:AddComponent(component)
 
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+    visualizer.setArrowScale(entity, self:getScaledArrowSize())
     visualizer.toggleAll(entity, self.previewed)
 end
 
@@ -285,7 +285,7 @@ function occluder:updateScale(finished)
     local entity = self:getEntity()
     if not entity then return end
 
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+    visualizer.setArrowScale(entity, self:getScaledArrowSize())
     self:updateOutline(entity)
 end
 

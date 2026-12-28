@@ -778,7 +778,7 @@ function entity:onAttached(entRef)
             self.bBox = data.bBox
             self.meshes = data.meshes
 
-            visualizer.updateScale(entRef, self:getArrowSize(), "arrows")
+            visualizer.setArrowScale(entRef, self:getScaledArrowSize())
 
             if self.bBoxCallback then
                 self.bBoxCallback(entRef)

@@ -86,7 +86,7 @@ function fog:onAssemble(entity)
     component.densityFalloff = self.densityFalloff
     entity:AddComponent(component)
 
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+    visualizer.setArrowScale(entity, self:getScaledArrowSize())
     visualizer.toggleAll(entity, self.previewed)
 end
 

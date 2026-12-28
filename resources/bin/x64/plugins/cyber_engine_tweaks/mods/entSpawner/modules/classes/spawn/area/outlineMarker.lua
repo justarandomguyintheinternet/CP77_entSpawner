@@ -471,7 +471,7 @@ function outlineMarker:updateHeight()
     local mesh = entity:FindComponentByName("mesh")
     mesh.visualScale = Vector3.new(mesh.visualScale.x, 0.005, self.height / 2)
     mesh:RefreshAppearance()
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+    visualizer.setArrowScale(entity, self:getScaledArrowSize())
 end
 
 ---@protected

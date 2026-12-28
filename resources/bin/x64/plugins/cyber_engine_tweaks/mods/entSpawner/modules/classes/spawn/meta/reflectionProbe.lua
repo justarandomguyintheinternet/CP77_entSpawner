@@ -463,7 +463,7 @@ function reflection:onAssemble(entity)
         self:addPreviewComponent(entity)
     end
 
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+    visualizer.setArrowScale(entity, self:getScaledArrowSize())
     visualizer.toggleAll(entity, self.previewed)
 end
 
@@ -529,7 +529,7 @@ end
 function reflection:updateScale(finished)
     local entity = self:getEntity()
     if entity then
-        visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+        visualizer.setArrowScale(entity, self:getScaledArrowSize())
         visualizer.updateScale(entity, { x = self.scale.x, y = self.scale.y, z = self.scale.z }, "box")
     end
 

@@ -47,7 +47,7 @@ function visualized:onAssemble(entity)
         visualizer.addMesh(entity, visualizerSize, self.previewMesh, self.previewMeshAppearance)
     end
 
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+    visualizer.setArrowScale(entity, self:getScaledArrowSize())
     visualizer.toggleAll(entity, self.previewed)
     self:onAfterPreviewAssemble(entity)
 end
@@ -66,7 +66,7 @@ function visualized:updateScale()
     if not entity then return end
 
     local visualizerSize = self:getVisualizerSize()
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+    visualizer.setArrowScale(entity, self:getScaledArrowSize())
     if self.previewShape == "capsule" then
         visualizer.updateCapsuleScale(entity, visualizerSize.x, visualizerSize.z)
     else

@@ -58,7 +58,7 @@ function dynamicMesh:onAssemble(entity)
 
     entity:AddComponent(component)
 
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+    visualizer.setArrowScale(entity, self:getScaledArrowSize())
     mesh.assetPreviewAssemble(self, entity)
 end
 

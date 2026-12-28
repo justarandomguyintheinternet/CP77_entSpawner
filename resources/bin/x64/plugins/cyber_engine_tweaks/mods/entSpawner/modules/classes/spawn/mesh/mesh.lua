@@ -236,7 +236,7 @@ function mesh:loadMeshResourceData(forceRefresh)
             self.bBox.max = resource.boundingBox.Max
             local entity = self:getEntity()
             if entity then
-                visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+                visualizer.setArrowScale(entity, self:getScaledArrowSize())
             end
 
             local occluder = false
@@ -374,7 +374,7 @@ function mesh:onAssemble(entity)
 
     entity:AddComponent(component)
 
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+    visualizer.setArrowScale(entity, self:getScaledArrowSize())
 
     self:assetPreviewAssemble(entity)
 end
@@ -548,7 +548,7 @@ function mesh:updateScale()
     component:Toggle(false)
     component:Toggle(true)
 
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+    visualizer.setArrowScale(entity, self:getScaledArrowSize())
     self:setOutline(self.outline)
 end
 

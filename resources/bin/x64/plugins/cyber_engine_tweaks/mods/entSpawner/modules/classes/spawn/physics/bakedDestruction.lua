@@ -184,7 +184,7 @@ function bakedDestruction:onAssemble(entity)
 
     entity:AddComponent(component)
 
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+    visualizer.setArrowScale(entity, self:getScaledArrowSize())
     destructionMesh.assetPreviewAssemble(self, entity)
 end
 

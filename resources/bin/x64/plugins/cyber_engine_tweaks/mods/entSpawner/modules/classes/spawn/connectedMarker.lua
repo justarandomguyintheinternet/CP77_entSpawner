@@ -53,7 +53,7 @@ function connectedMarker:onAssemble(entity)
     marker.isEnabled = self.previewed
     entity:AddComponent(marker)
 
-    visualizer.updateScale(entity, self:getArrowSize(), "arrows")
+    visualizer.setArrowScale(entity, self:getScaledArrowSize())
 
     self:midAssemble()
 
