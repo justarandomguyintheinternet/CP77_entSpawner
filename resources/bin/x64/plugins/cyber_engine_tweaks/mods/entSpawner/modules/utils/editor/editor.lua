@@ -1137,7 +1137,8 @@ function editor.checkArrow()
         return
     end
 
-    if ImGui.IsMouseDragging(0, style.draggingThreshold) then
+    -- Hover is frozen from the press, so leaving the handle before the drag threshold keeps the drag.
+    if ImGui.IsMouseDown(0) and not ImGui.IsMouseClicked(0) then
         return
     end
 
