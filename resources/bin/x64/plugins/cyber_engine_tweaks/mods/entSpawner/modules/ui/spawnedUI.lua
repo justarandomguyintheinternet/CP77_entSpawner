@@ -3790,9 +3790,10 @@ function spawnedUI.drawPinnedHierarchyWindow()
                 childHeight = ySpace
             })
         end
-
-        wu.End()
     end
+
+    -- Needed on the closing frame too, CET never ends the window itself
+    wu.End()
 end
 
 function spawnedUI.drawDivider()

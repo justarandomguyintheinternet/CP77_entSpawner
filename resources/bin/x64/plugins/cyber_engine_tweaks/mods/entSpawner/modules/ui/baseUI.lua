@@ -27,7 +27,6 @@ baseUI = {
     activeTab = 1,
     requestedTab = nil,
     loadTabSize = true,
-    loadWindowSize = nil,
     mainWindowPosition = { 0, 0 },
     restoreWindowPosition = false,
     requirementsIssues = {}
@@ -35,6 +34,8 @@ baseUI = {
 
 local menuButtonHovered = false
 local dockButtonHovered = false
+-- Set while a window resize has changed the settings but has not been written to disk yet
+local windowSizeDirty = false
 
 ---Draw the mod version on the right side of the native ImGui title bar.
 ---The centered title keeps priority; version text is hidden if it would overlap.
@@ -154,7 +155,11 @@ local function getMainWindowSize()
     return width, height
 end
 
-local function saveMainWindowSize(width, height)
+---Only updates the settings, the caller decides when they are written to disk.
+---@param width number
+---@param height number
+---@return boolean changed
+local function updateMainWindowSize(width, height)
     local newWidth = clampWindowDimension(width, MAX_WINDOW_WIDTH) or tabs[1].defaultSize[1]
     local newHeight = clampWindowDimension(height, MAX_WINDOW_HEIGHT) or tabs[1].defaultSize[2]
     local changed = false
@@ -169,9 +174,7 @@ local function saveMainWindowSize(width, height)
         changed = true
     end
 
-    if changed then
-        settings.save()
-    end
+    return changed
 end
 
 ---@param tab {name: string, icon: string?}
@@ -339,10 +342,6 @@ local function drawMenuButton()
             if clicked and not isOnlyTab(tab.id) then
                 settings.windowStates[tab.id] = not settings.windowStates[tab.id]
                 settings.save()
-
-                if settings.windowStates[tab.id] then
-                    baseUI.loadWindowSize = tab.id
-                end
             end
         end
 
@@ -379,9 +378,8 @@ function baseUI.draw(spawner)
             for _, issue in pairs(baseUI.requirementsIssues) do
                 ImGui.Text(issue)
             end
-
-            ImGui.End()
         end
+        ImGui.End()
         return
     end
 
@@ -419,6 +417,13 @@ function baseUI.draw(spawner)
         baseUI.restoreWindowPosition = false
     end
 
+    -- A tab requested from another window has to end up visible, whatever state this window is in
+    local requestedTab = tabs[baseUI.requestedTab]
+    if requestedTab and not settings.windowStates[requestedTab.id] then
+        ImGui.SetNextWindowCollapsed(false)
+        ImGui.SetNextWindowFocus()
+    end
+
     style.pushStyleColor(editorActive, ImGuiCol.WindowBg, 0, 0, 0, 1)
     style.pushStyleVar(editorActive, ImGuiStyleVar.WindowRounding, 0)
     style.pushStyleVar(not editorActive, ImGuiStyleVar.WindowTitleAlign, 0.5, 0.5)
@@ -428,35 +433,44 @@ function baseUI.draw(spawner)
         flags = flags + ImGuiWindowFlags.NoCollapse + ImGuiWindowFlags.NoTitleBar
     end
 
-    if wu.Begin(settings.mainWindowName .. "##wb-main-window", flags) then
+    local mainWindowVisible = wu.Begin(settings.mainWindowName .. "##wb-main-window", flags)
+
+    -- Not gated by the window being visible: separated tabs stay usable while it is collapsed, and
+    -- they rely on these too.
+    input.updateContext("main")
+    groupLoadManager.drawToasts()
+    groupAMMImportManager.drawToasts()
+    persistenceManager.drawToasts()
+    -- From here rather than the Projects tab: a bulk project load keeps running while another
+    -- tab is open, and it is what closes one out that was cancelled.
+    baseUI.savedUI.drawToasts()
+    -- Drawn from here rather than a tab, so it stays usable whichever tab is open.
+    sessionRestorePopup.draw(spawner)
+    projectLinkPopup.draw(spawner)
+
+    if mainWindowVisible then
         if not editorActive then
             drawRightAlignedTitleBarVersion(settings.mainWindowName, about.version)
         end
-
-        input.updateContext("main")
-        groupLoadManager.drawToasts()
-        groupAMMImportManager.drawToasts()
-        persistenceManager.drawToasts()
-        -- From here rather than the Projects tab: a bulk project load keeps running while another
-        -- tab is open, and it is what closes one out that was cancelled.
-        baseUI.savedUI.drawToasts()
-        -- Drawn from here rather than a tab, so it stays usable whichever tab is open.
-        sessionRestorePopup.draw(spawner)
-        projectLinkPopup.draw(spawner)
 
         if not editorActive then
             baseUI.mainWindowPosition = { ImGui.GetWindowPos() }
         end
 
         local x, y = ImGui.GetWindowSize()
-        if not editorActive then
-            local savedWidth, savedHeight = getMainWindowSize()
-            if x ~= savedWidth or y ~= savedHeight then
-                saveMainWindowSize(x, y)
-            end
-        end
-        if editorActive and x ~= settings.editorWidth then
+        local sizeChanged
+        if editorActive then
+            sizeChanged = x ~= settings.editorWidth
             settings.editorWidth = x
+        else
+            sizeChanged = updateMainWindowSize(x, y)
+        end
+
+        -- Written once the size has settled, rather than on every frame of a resize.
+        if sizeChanged then
+            windowSizeDirty = true
+        elseif windowSizeDirty and not ImGui.IsMouseDown(ImGuiMouseButton.Left) then
+            windowSizeDirty = false
             settings.save()
         end
 
@@ -501,9 +515,10 @@ function baseUI.draw(spawner)
         end
 
         drawMenuButton()
-
-        wu.End()
     end
+
+    -- ImGui needs the End even when Begin returned false, i.e. while the window is collapsed
+    wu.End()
 
     style.popStyleVar(not editorActive)
     style.popStyleColor(editorActive)
@@ -512,28 +527,28 @@ function baseUI.draw(spawner)
     for key, tab in pairs(tabs) do
         if settings.windowStates[tab.id] then
             if baseUI.requestedTab == key then
+                ImGui.SetNextWindowCollapsed(false)
                 ImGui.SetNextWindowFocus()
                 baseUI.requestedTab = nil
             end
 
-            if baseUI.loadWindowSize == tab.id then
-                local width, height = getMainWindowSize()
-                ImGui.SetNextWindowSize(width, height)
-                baseUI.loadWindowSize = nil
-            end
+            -- Only a starting size, ImGui remembers the one the user gave the window afterwards
+            local width, height = getMainWindowSize()
+            ImGui.SetNextWindowSize(width, height, ImGuiCond.FirstUseEver)
 
             local detachedTabLabel = getTabLabel(tab, "detachedTab:" .. tostring(tab.id))
-            settings.windowStates[tab.id] = wu.Begin(detachedTabLabel, true, tabs[key].flags)
+            local open, visible = wu.Begin(detachedTabLabel, true, tab.flags)
             input.updateContext("main")
 
-            if not settings.windowStates[tab.id] then
+            if not open then
+                settings.windowStates[tab.id] = false
                 settings.save()
+            elseif visible then
+                tab.draw(spawner)
             end
-            tab.draw(spawner)
 
-            if settings.windowStates[tab.id] then
-                wu.End()
-            end
+            -- Needed on the closing frame and while collapsed too, CET never ends the window itself
+            wu.End()
         end
     end
 
